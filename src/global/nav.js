@@ -79,9 +79,19 @@ export default function nav() {
         el.style.height = '';
       });
     };
+    // Scrolls the page makes itself (a filter change bringing the results back into view, the list
+    // getting shorter, switching to map view) aren't the visitor scrolling up, so they mustn't grow
+    // the nav back. Code that's about to move the page dispatches `nav:hold` on window; scroll
+    // events are ignored for that long (default 800ms) and the nav stays as it is. A real scroll
+    // afterwards works as normal.
+    let holdUntil = 0;
+    window.addEventListener('nav:hold', (e) => {
+      holdUntil = Math.max(holdUntil, performance.now() + (e.detail?.ms || 800));
+    });
     const onScroll = () => {
       if (menu && menu.classList.contains('open')) return;
       if (document.documentElement.hasAttribute('data-nav-hold')) return; // phone map view (map-view.js)
+      if (performance.now() < holdUntil) { last = window.scrollY; return; }
       const y = window.scrollY;
       if (y <= 0) { set(false); last = 0; return; }
       if (Math.abs(y - last) < STEP) return;

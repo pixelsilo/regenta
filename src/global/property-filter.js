@@ -185,6 +185,8 @@ export default function propertyFilter() {
 
   let queued = false;
   function apply({ remember = true } = {}) {
+    // Hiding cards shortens the page and backToResults() may scroll up: neither should grow the nav.
+    window.dispatchEvent(new CustomEvent('nav:hold'));
     const shown = new Set();
     data.forEach((d) => {
       const on = matches(d);

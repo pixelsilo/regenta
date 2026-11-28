@@ -539,6 +539,9 @@ export default function mapView(root) {
   // --- view switch -------------------------------------------------------------
 
   function setView(next, { remember = true } = {}) {
+    // Switching views moves the page (to the top for the map on desktop, or by the folded heading):
+    // keep the nav as it is rather than growing it as if the visitor had scrolled up.
+    window.dispatchEvent(new CustomEvent('nav:hold'));
     view = next === 'map' ? 'map' : 'list';
     const isMap = view === 'map';
     // Phones keep the list under the full-screen map, so the page keeps its length and scroll position
@@ -549,7 +552,16 @@ export default function mapView(root) {
       stash(false);
       root.style.display = '';
       // Map mode starts at the top of the page, wherever the list was scrolled to (not on phones).
-      if (window.scrollY > 0 && !phonePanel()) window.scrollTo({ top: 0, behavior: 'instant' });
+      // The nav is held compact (nav:hold above), so stop just short of the top: where the filter
+      // bar meets the compact nav, which is what the map's height is sized for. From the very top
+      // there'd be a gap between the two and the map would run off the bottom of the window.
+      if (window.scrollY > 0 && !phonePanel()) {
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        if (band && navbar?.classList.contains('is-compact')) {
+          const gap = band.getBoundingClientRect().top - navbar.getBoundingClientRect().bottom;
+          if (gap > 0) window.scrollTo({ top: gap, behavior: 'instant' });
+        }
+      }
     } else if (ready) {
       stash(true); // keep it drawn for next time
     } else {
