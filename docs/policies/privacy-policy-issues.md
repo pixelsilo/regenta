@@ -28,3 +28,9 @@ advice: the client should have the policy reviewed before go-live. Facts marked 
 - **Videos and tours set cookies before consent.** YouTube (11 pages), Vimeo and Matterport embeds load straight away and YouTube sets `VISITOR_INFO1_LIVE`, `YSC` and others before any choice. Under PECR these need consent. Fix options: load embeds only after consent (a click-to-play placeholder), or switch YouTube to `youtube-nocookie.com` and Vimeo to `dnt=1` (reduces but may not remove storage). The cookie policy describes this honestly in the meantime.
 - **Google consent-mode signals before consent.** With no choice, Google tags still send cookieless pings (`gcs=G100`) to Google Ads. This is Google's "advanced" consent mode; the ICO hasn't endorsed it. Disclosed in the cookie policy; the analytics agency and client should decide whether to switch to "basic" mode.
 - **Consent banner wording and tool lists corrected** to match what actually fires (see the cookie policy).
+
+## Suggested version
+
+A full suggested policy with these fixes written in is at `docs/policies/privacy-policy-suggested.md`, built in
+Webflow as `/policies/privacy-policy-suggested` (page 6b0b5ede32114668dd58cfba, noindex, not linked from the site).
+Highlighted text (`mark.pp-gap`) is what Regenta still needs to answer. Not yet published to staging.
