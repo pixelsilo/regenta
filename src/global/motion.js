@@ -60,7 +60,6 @@ function reveals() {
 const PARALLAX = [
   { trigger: '.home-hero_bg-holder', from: 'top', move: [['.home-hero_bg-image', 'y', 5, -5, '%']] },
   { trigger: '.scroll-image-div', move: [['.scroll-image', 'y', 0, -10, '%']] },
-  { trigger: '.stats-parade_component', move: [['.sp_clw', 'y', 3, -3, 'rem']] },
   { trigger: '.section-land-strip', move: [['.regenta-homes_bg-strip', 'x', 0, -25, '%'], ['.sbs_content-right', 'y', -2, 2, 'rem']] },
   {
     trigger: '.regenta-homes_section',
