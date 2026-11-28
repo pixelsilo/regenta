@@ -71,13 +71,7 @@ export default function nav() {
     const set = (on) => {
       if (on === compact) return;
       compact = on;
-      els.forEach((el) => {
-        el.classList.toggle('is-compact', on);
-        // An old Webflow interaction also writes the height inline (shrinks on scroll down, grows only
-        // on a real scroll up). After a jump to the top (map view on phones) that inline 3rem kept the
-        // nav short with a gap under it: clear it so the class decides.
-        el.style.height = '';
-      });
+      els.forEach((el) => el.classList.toggle('is-compact', on));
     };
     // Scrolls the page makes itself (a filter change bringing the results back into view, the list
     // getting shorter, switching to map view) aren't the visitor scrolling up, so they mustn't grow
