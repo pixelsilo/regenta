@@ -82,7 +82,7 @@ We never sell your personal information. We share it only with:
 - Webflow, which hosts our website and receives our website forms
 - Cloudflare, which passes form details safely to our team
 - SugarCRM, which holds our customer records [[Is SugarCRM hosted in your office, or online? If online, who hosts it?]]
-- Brevo, which sends the emails you receive when you register your interest, and passes event sign-ups on to our team
+- Brevo, which sends the emails you receive when you use parts of our website, such as registering your interest, and our own internal notifications
 - [[The service you use to send marketing email campaigns]]
 - [[Amazon Web Services, if you still use it. The current policy says all customer data is kept there.]]
 
