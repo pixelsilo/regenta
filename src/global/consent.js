@@ -1,0 +1,174 @@
+// Cookie consent. Replaces Finsweet Cookie Consent v1 (fs-cc.js in the site head) and its six Webflow
+// interactions (#57, Nov 2026). The cookies component keeps its markup and fs-cc attributes; they're just
+// hooks for this code now.
+//
+// What GTM relies on stays exactly as Finsweet did it (see README > Cookie consent; the analytics agency set
+// GTM up from Pixel Silo's "GTM Consent Setup" PDF):
+// - Cookie `fs-cc`: {"id", "consents": {analytics, essential, marketing, personalization, uncategorized}},
+//   JSON then URI-encoded twice, 180 days, path /, SameSite Lax. GTM's consent-mode tag reads it.
+// - `fs-cc-updated=true` alongside it once any optional category has been allowed.
+// - dataLayer events `<category>-activated`: for each newly allowed category when the visitor chooses, and
+//   for every allowed category (essential included) on each page load after that. GTM tags fire on these.
+// - Taking a category back reloads the page so scripts that already ran stop.
+//
+// The banner (no choice yet), the preferences dialog and the corner button are shown and animated here; their
+// looks are Webflow classes (toggle on: .fs-cc-prefs_checkbox-field.is-on / .fs-cc-prefs_toggle.is-on).
+
+const COOKIE = 'fs-cc';
+const UPDATED = 'fs-cc-updated';
+const DAYS = 180;
+const OPTIONAL = ['analytics', 'marketing', 'personalization', 'uncategorized'];
+const ALL = ['analytics', 'essential', 'marketing', 'personalization', 'uncategorized'];
+const EASE = 'ease';
+
+function read() {
+  const raw = document.cookie.split('; ').find((c) => c.startsWith(`${COOKIE}=`));
+  if (!raw) return null;
+  try {
+    const data = JSON.parse(decodeURIComponent(decodeURIComponent(raw.slice(COOKIE.length + 1))));
+    return data && data.consents ? data : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function setCookie(name, value) {
+  const expires = new Date(Date.now() + DAYS * 864e5).toUTCString();
+  document.cookie = `${name}=${value}; expires=${expires}; path=/; SameSite=Lax`;
+}
+
+function id() {
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-';
+  const bytes = crypto.getRandomValues(new Uint8Array(21));
+  return Array.from(bytes, (b) => chars[b & 63]).join('');
+}
+
+const push = (category) => {
+  window.dataLayer = window.dataLayer || [];
+  window.dataLayer.push({ event: `${category}-activated` });
+};
+
+// Show/hide with the same moves the Webflow interactions made (banner slides up, the others fade).
+function show(el, display, from) {
+  if (!el) return;
+  el.style.display = display;
+  el.animate?.([from, { opacity: 1, transform: 'none' }], { duration: 300, easing: EASE });
+}
+function hide(el, to, duration = 300) {
+  if (!el || getComputedStyle(el).display === 'none') return;
+  const done = () => { el.style.display = 'none'; };
+  const anim = el.animate?.([{}, to], { duration, easing: EASE });
+  if (anim) anim.onfinish = done;
+  else done();
+}
+
+export default function consent() {
+  const banner = document.querySelector('[fs-cc="banner"]');
+  const prefs = document.querySelector('[fs-cc="preferences"]');
+  const manager = document.querySelector('[fs-cc="manager"]');
+  if (!banner && !prefs && !manager) return;
+  const boxes = prefs ? [...prefs.querySelectorAll('[fs-cc-checkbox]')] : [];
+  let state = read();
+  let lastFocus = null;
+
+  // On every page once a choice exists: tell GTM what's allowed (Finsweet sent these in this order).
+  if (state) ALL.forEach((c) => { if (state.consents[c]) push(c); });
+
+  const paint = (box) => {
+    const field = box.closest('.fs-cc-prefs_checkbox-field');
+    field?.classList.toggle('is-on', box.checked);
+    field?.querySelector('.fs-cc-prefs_toggle')?.classList.toggle('is-on', box.checked);
+  };
+  const fill = () => boxes.forEach((box) => {
+    box.checked = !!state?.consents[box.getAttribute('fs-cc-checkbox')];
+    paint(box);
+  });
+  boxes.forEach((box) => box.addEventListener('change', () => paint(box)));
+
+  const openPrefs = () => {
+    if (!prefs) return;
+    lastFocus = document.activeElement;
+    fill();
+    show(prefs, 'flex', { opacity: 0 });
+    if (prefs.hasAttribute('fs-cc-scroll')) document.body.style.overflow = 'hidden';
+    prefs.querySelector('input, a[href], [tabindex="0"]')?.focus({ preventScroll: true });
+  };
+  const closePrefs = () => {
+    if (!prefs) return;
+    hide(prefs, { opacity: 0 }, 500);
+    document.body.style.overflow = '';
+    lastFocus?.focus?.({ preventScroll: true });
+  };
+  const closeBanner = () => {
+    hide(banner, { transform: 'translateY(100%)' });
+    show(manager, 'block', { opacity: 0 });
+  };
+
+  const save = (next) => {
+    const before = state?.consents || {};
+    const consents = { analytics: false, essential: true, marketing: false, personalization: false, uncategorized: false, ...next, essential: true };
+    state = { id: state?.id || id(), consents };
+    setCookie(COOKIE, encodeURIComponent(encodeURIComponent(JSON.stringify(state))));
+    if (OPTIONAL.some((c) => consents[c])) setCookie(UPDATED, 'true');
+    closeBanner();
+    closePrefs();
+    // Taking something back: reload so tags that already ran on this page stop.
+    if (OPTIONAL.some((c) => before[c] && !consents[c])) {
+      window.location.reload();
+      return;
+    }
+    OPTIONAL.forEach((c) => { if (consents[c] && !before[c]) push(c); });
+  };
+
+  const actions = {
+    allow: () => save({ analytics: true, marketing: true, personalization: true, uncategorized: true }),
+    deny: () => save({}),
+    submit: () => {
+      const picked = { uncategorized: !!state?.consents.uncategorized };
+      boxes.forEach((box) => { picked[box.getAttribute('fs-cc-checkbox')] = box.checked; });
+      save(picked);
+    },
+    'open-preferences': openPrefs,
+    close: (el) => (el.closest('[fs-cc="preferences"]') ? closePrefs() : closeBanner()),
+  };
+
+  // Controls that are divs (close buttons, the corner button) get button semantics for keyboards.
+  document.querySelectorAll('[fs-cc="close"], [fs-cc="open-preferences"]').forEach((el) => {
+    if (el.matches('a[href], button')) return;
+    el.setAttribute('role', 'button');
+    el.tabIndex = 0;
+  });
+  if (prefs) {
+    prefs.setAttribute('role', 'dialog');
+    prefs.setAttribute('aria-modal', 'true');
+    prefs.setAttribute('aria-label', 'Cookie preferences');
+  }
+  banner?.setAttribute('role', 'region');
+  banner?.setAttribute('aria-label', 'Cookie consent');
+
+  const run = (e) => {
+    const el = e.target.closest('[fs-cc]');
+    const action = el && actions[el.getAttribute('fs-cc')];
+    if (!action) return;
+    e.preventDefault();
+    action(el);
+  };
+  document.addEventListener('click', run);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && prefs && prefs.style.display === 'flex') closePrefs();
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('[fs-cc][role="button"]')) run(e);
+  });
+  // The preferences sit in a Webflow form: never let it post to Webflow (Enter in the form, or webflow.js).
+  prefs?.querySelector('form')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    actions.submit();
+  }, true);
+
+  // Corner button once a choice exists, banner until then (both start hidden in Webflow).
+  if (state) show(manager, 'block', { opacity: 0 });
+  else {
+    if (manager) manager.style.display = 'none';
+    show(banner, 'flex', { transform: 'translateY(100%)' });
+  }
+}

@@ -43,9 +43,15 @@ export default function nav() {
   const menu = document.querySelector('.navbar-mobile');
   const tabs = menuTabs(menu);
   if (toggle && menu) {
+    // The menu icon's three lines turn into a cross through .is-open combos on .nav-burger_line (Webflow);
+    // it was a Lottie animation run by a Webflow interaction.
+    const lines = () => document.querySelectorAll('.toggle-button .nav-burger_line');
+    toggle.setAttribute('aria-expanded', 'false');
     toggle.addEventListener('click', () => {
       const open = menu.classList.toggle('open');
       document.body.style.overflow = open ? 'hidden' : '';
+      toggle.setAttribute('aria-expanded', String(open));
+      lines().forEach((line) => line.classList.toggle('is-open', open));
       if (open) tabs?.reset(); // always opens on the side of the page you're on
     });
   }
