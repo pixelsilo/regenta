@@ -100,5 +100,14 @@ export default function map(root) {
     });
     new Marker({ position, map: m, title: root.getAttribute('data-title') || '', icon: PIN });
     if (root.getAttribute('data-transit') === 'toggle') transitToggle(m);
+    // Contact Us: a still Static Maps image ([data-map-static]) covers the map from the first paint;
+    // fade it once the live map has drawn, then take it out of the way.
+    const still = root.parentElement?.querySelector('[data-map-static]');
+    if (still) {
+      google.maps.event.addListenerOnce(m, 'tilesloaded', () => {
+        still.classList.add('is-gone');
+        setTimeout(() => { still.style.display = 'none'; }, 450);
+      });
+    }
   }).catch((err) => console.error('[regenta] map:', err));
 }
