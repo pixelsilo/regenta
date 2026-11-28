@@ -1,0 +1,34 @@
+# Regenta
+
+> Regenta sells new homes across London and the South East for developers and housing associations, including Shared Ownership and private sale, with a sales team on site at each development. It also offers sales, marketing, market intelligence and development consultancy to developers, housebuilders and housing associations. Founded in 1988 by Murray Smith; formerly SiteSales.
+
+Contact: +44 (0)20 8502 5758, info@regenta.co.uk, 14 Devonshire Square, London EC2M 4YT.
+
+## Buying a home
+
+- [Property search](https://regenta.co.uk/property-search): every development Regenta is selling, with filters for area, tenure, bedrooms and price, and a map view
+- [About Regenta for buyers](https://regenta.co.uk/about-us): who we are, how buying with us works, from first viewing to your keys
+- [What is Shared Ownership?](https://regenta.co.uk/whats-shared-ownership): how buying a share and renting the rest works
+- [Shared Ownership FAQs](https://regenta.co.uk/shared-ownership-faqs): eligibility, deposits, rent, reservations, mortgages, staircasing and moving in
+- [Shared Ownership calculator](https://regenta.co.uk/calculator/shared-ownership-calculator): monthly costs, including mortgage, rent and service charge
+- [Stamp Duty calculator](https://regenta.co.uk/calculator/stamp-duty-calculator): Stamp Duty in England and Northern Ireland, including first-time buyer relief
+- [Purchaser stories](https://regenta.co.uk/purchaser-stories): what buyers say about buying with Regenta
+- [Contact us about buying](https://regenta.co.uk/contact-buyers): phone, email, and how to reach a development's sales team
+
+## For developers and housing associations
+
+- [Professional services](https://regenta.co.uk/professional-services): sales, marketing and development consultancy for new homes
+- [Sales](https://regenta.co.uk/services/sales)
+- [Marketing](https://regenta.co.uk/services/marketing)
+- [Market intelligence](https://regenta.co.uk/services/market-intelligence)
+- [Development consultancy](https://regenta.co.uk/services/development-consultancy)
+- [Case studies](https://regenta.co.uk/case-studies): developments Regenta has sold and marketed
+- [About us](https://regenta.co.uk/about): the company, the team and how we work with clients
+- [Contact us](https://regenta.co.uk/contact-us): enquiry form for developers and partners
+
+## Company
+
+- [Built by Regenta](https://regenta.co.uk/built-by-regenta): homes Regenta has built itself
+- [News](https://regenta.co.uk/news): company news and market updates
+- [Careers](https://regenta.co.uk/careers)
+- [Sitemap](https://regenta.co.uk/sitemap.xml)

@@ -193,6 +193,8 @@ export default function purchaserStories(root) {
       return col;
     });
     list.replaceChildren(...cols);
+    // The cards are buttons laid out in columns now, not list items, so drop Webflow's list role.
+    list.removeAttribute('role');
     reviews.forEach((r) => {
       const show = !filter || r.tags[filter];
       if (!show) return;
@@ -212,6 +214,7 @@ export default function purchaserStories(root) {
   const buttons = [...root.querySelectorAll('[data-stories-filter]')];
   buttons.forEach((button) => {
     const pressed = (button.getAttribute('data-stories-filter') || '') === filter;
+    button.setAttribute('role', 'button'); // toggle buttons: aria-pressed isn't allowed on a plain link
     button.setAttribute('aria-pressed', String(pressed));
     button.classList.toggle('is-active', pressed);
     button.addEventListener('click', (event) => {

@@ -112,7 +112,7 @@ function injectStyles() {
 	style.id = 'sd-calc-styles';
 	style.textContent = `
 		.calc_affix-wrap { position: relative; display: block; width: 100%; }
-		.calc_affix { position: absolute; top: 50%; transform: translateY(-50%); pointer-events: none; opacity: 0.6; line-height: 1; white-space: nowrap; }
+		.calc_affix { position: absolute; top: 50%; transform: translateY(-50%); pointer-events: none; opacity: 0.72; line-height: 1; white-space: nowrap; }
 		.calc_affix-prefix { left: 1rem; }
 		/* Webflow's focus-within ring on the pills should only show for keyboard users, not after a click. */
 		[calc="stamp-duty"] .calc_option:focus-within:not(:has(:focus-visible)) { outline: none; }

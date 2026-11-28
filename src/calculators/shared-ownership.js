@@ -99,7 +99,7 @@ function injectStyles() {
 	style.id = 'so-calc-styles';
 	style.textContent = `
 		.calc_affix-wrap { position: relative; display: block; width: 100%; }
-		.calc_affix { position: absolute; top: 50%; transform: translateY(-50%); pointer-events: none; opacity: 0.6; line-height: 1; white-space: nowrap; }
+		.calc_affix { position: absolute; top: 50%; transform: translateY(-50%); pointer-events: none; opacity: 0.72; line-height: 1; white-space: nowrap; }
 		.calc_affix-prefix { left: 1rem; }
 		.calc_affix-suffix { right: 1rem; }
 		.calc_affix-placeholder { line-height: 1.3; }
@@ -145,10 +145,8 @@ function addAffixes(field) {
 	// to that box (cutting off the tops of digits). Draw the placeholder ourselves instead.
 	let placeholderEl = null;
 	if (placeholder) {
-		const placeholderColor = window.getComputedStyle(field, '::placeholder').color;
+		// Field text colour at the affix opacity: the browser's grey placeholder fails contrast on sand.
 		placeholderEl = makeAffix(placeholder, 'placeholder');
-		placeholderEl.style.color = placeholderColor;
-		placeholderEl.style.opacity = '1';
 		field.removeAttribute('placeholder');
 		const togglePlaceholder = () => {
 			placeholderEl.style.display = field.value ? 'none' : '';

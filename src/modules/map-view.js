@@ -309,6 +309,9 @@ export default function mapView(root) {
     if (on) root.setAttribute('aria-hidden', 'true');
     else root.removeAttribute('aria-hidden');
     root.inert = on;
+    // The hidden list still reflows as its cards load, which Lighthouse counted as a big layout
+    // shift (0.73). Only the map needs drawing while stashed, so hide the list until it's opened.
+    if (sidebar) sidebar.style.visibility = on ? 'hidden' : '';
     Object.assign(root.style, on
       ? { display: '', position: 'fixed', left: '0px', top: '0px', width: `${root.parentElement.clientWidth}px`, opacity: '0', zIndex: '-1', pointerEvents: 'none' }
       : { position: '', left: '', top: '', width: '', opacity: '', zIndex: '', pointerEvents: '' });
