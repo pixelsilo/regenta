@@ -361,6 +361,7 @@ Lighthouse 13.6 mobile on 14 staging templates: Accessibility 74–85 → 100 on
 - **Home:** the case studies section under the Regenta Homes band has `section is-solid` (sand background, z-index 1). The band's decorative circle runs past its section on phones; it's clipped, but axe still measured it as the heading's background.
 - **Property search layout shift:** the map view's hidden list is `visibility: hidden` while stashed (`modules/map-view.js`); it counted as a 0.73 shift.
 - **llms.txt:** `llms/llms.txt`, to upload in Webflow. It's the third agentic check (3/3 once it's live).
+- **Old form data-layer script removed** from Contact Us and the Services template (28 Nov 2026). It ran before jQuery loaded, threw "$ is not defined" and never attached; GTM tracks these forms with its own form-submit trigger and the thank-you page, not its `formSubmission` event. Originals kept in `snippets/embeds/contact-us-form-scripts.html` and `services-form-scripts.html`.
 - **Still failing:** development pages use each development's CMS brand colour for text and buttons (The Aura's orange is 3.3:1 on white), and their rich-text intro starts at h3 after the h1. Both are content choices, not code.
 
 ## Schema markup (JSON-LD, 27 Nov 2026)
