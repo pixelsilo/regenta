@@ -51,6 +51,8 @@ const push = (category) => {
 // Show/hide with the same moves the Webflow interactions made (banner slides up, the others fade).
 function show(el, display, from) {
   if (!el) return;
+  el.style.transform = ''; // clear anything an old interaction left inline (it parked the banner off screen)
+  el.style.opacity = '';
   el.style.display = display;
   el.animate?.([from, { opacity: 1, transform: 'none' }], { duration: 300, easing: EASE });
 }
@@ -73,6 +75,10 @@ export default function consent() {
 
   // On every page once a choice exists: tell GTM what's allowed (Finsweet sent these in this order).
   if (state) ALL.forEach((c) => { if (state.consents[c]) push(c); });
+  // Finsweet clears its one-off "just updated" flag on the next page load; so do we.
+  if (document.cookie.split('; ').some((c) => c.startsWith(`${UPDATED}=`))) {
+    document.cookie = `${UPDATED}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; SameSite=Lax`;
+  }
 
   const paint = (box) => {
     const field = box.closest('.fs-cc-prefs_checkbox-field');
