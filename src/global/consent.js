@@ -19,7 +19,10 @@ const UPDATED = 'fs-cc-updated';
 const DAYS = 180;
 const OPTIONAL = ['analytics', 'marketing', 'personalization', 'uncategorized'];
 const ALL = ['analytics', 'essential', 'marketing', 'personalization', 'uncategorized'];
-const EASE = 'ease';
+const EASE = 'cubic-bezier(.23,1,.32,1)';
+const PHONE = window.matchMedia('(max-width: 767px)');
+const CARD_OFF = 'translateY(calc(100% + 2rem))'; // the banner card sits 1.25rem above the bottom edge
+const panelOff = () => (PHONE.matches ? 'translateY(100%)' : 'translateX(calc(100% + 1rem))');
 
 function read() {
   const raw = document.cookie.split('; ').find((c) => c.startsWith(`${COOKIE}=`));
@@ -48,15 +51,16 @@ const push = (category) => {
   window.dataLayer.push({ event: `${category}-activated` });
 };
 
-// Show/hide with the same moves the Webflow interactions made (banner slides up, the others fade).
-function show(el, display, from) {
+// Show/hide: the banner card slides up from the corner, the corner button fades, the settings panel
+// fades its backdrop while the panel slides in from the right (up from the bottom on phones).
+function show(el, display, from, duration = 450) {
   if (!el) return;
   el.style.transform = ''; // clear anything an old interaction left inline (it parked the banner off screen)
   el.style.opacity = '';
   el.style.display = display;
-  el.animate?.([from, { opacity: 1, transform: 'none' }], { duration: 300, easing: EASE });
+  el.animate?.([from, { opacity: 1, transform: 'none' }], { duration, easing: EASE });
 }
-function hide(el, to, duration = 300) {
+function hide(el, to, duration = 350) {
   if (!el || getComputedStyle(el).display === 'none') return;
   const done = () => { el.style.display = 'none'; };
   const anim = el.animate?.([{}, to], { duration, easing: EASE });
@@ -95,18 +99,20 @@ export default function consent() {
     if (!prefs) return;
     lastFocus = document.activeElement;
     fill();
-    show(prefs, 'flex', { opacity: 0 });
+    show(prefs, 'flex', { opacity: 0 }, 300);
+    prefs.querySelector('form')?.animate?.([{ transform: panelOff() }, { transform: 'none' }], { duration: 500, easing: EASE });
     if (prefs.hasAttribute('fs-cc-scroll')) document.body.style.overflow = 'hidden';
     prefs.querySelector('input, a[href], [tabindex="0"]')?.focus({ preventScroll: true });
   };
   const closePrefs = () => {
     if (!prefs) return;
-    hide(prefs, { opacity: 0 }, 500);
+    if (getComputedStyle(prefs).display !== 'none') prefs.querySelector('form')?.animate?.([{}, { transform: panelOff() }], { duration: 350, easing: EASE });
+    hide(prefs, { opacity: 0 }, 350);
     document.body.style.overflow = '';
     lastFocus?.focus?.({ preventScroll: true });
   };
   const closeBanner = () => {
-    hide(banner, { transform: 'translateY(100%)' });
+    hide(banner, { transform: CARD_OFF });
     show(manager, 'block', { opacity: 0 });
   };
 
@@ -175,6 +181,6 @@ export default function consent() {
   if (state) show(manager, 'block', { opacity: 0 });
   else {
     if (manager) manager.style.display = 'none';
-    show(banner, 'flex', { transform: 'translateY(100%)' });
+    show(banner, 'flex', { transform: CARD_OFF }, 600);
   }
 }
