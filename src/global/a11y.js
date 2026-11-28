@@ -4,8 +4,7 @@
 //   Webflow can't wrap the sections, so the page container becomes the main region where no page
 //   already has one.
 // - Names for icon-only links that live in CMS embeds or on the development template.
-// - The development price list: Finsweet gives its sort buttons role="columnheader", so the header
-//   row and the list need row/table roles around them.
+// - The development price list's sort links: plain buttons, not orphaned column headers.
 
 const NAMES = [
   // [selector, label]  (only applied where the element has no name yet)
@@ -31,29 +30,31 @@ function iconLinks() {
   });
 }
 
-function priceListRoles() {
-  const header = (trigger) => trigger.closest('.pg_ci-top');
-  const apply = () => {
-    document.querySelectorAll('[fs-list-element="sort-trigger"][role="columnheader"]').forEach((t) => {
-      const row = header(t);
-      if (!row || row.getAttribute('role') === 'row') return;
-      row.setAttribute('role', 'row');
-      const table = row.parentElement;
-      table.setAttribute('role', 'table');
-      if (!table.hasAttribute('aria-label')) table.setAttribute('aria-label', 'Price list and availability');
-    });
+// Finsweet marks each sort link role="columnheader" with aria-sort, but the price list isn't a
+// table (the rows are a Webflow collection list), so that role has no row or table to sit in.
+// Make them plain buttons whose name says the current sort instead, and keep it in step as
+// Finsweet updates aria-sort on each click.
+const SORT = { ascending: 'sorted low to high', descending: 'sorted high to low' };
+function priceListButtons() {
+  const triggers = [...document.querySelectorAll('[fs-list-element="sort-trigger"]')];
+  if (!triggers.length) return;
+  const fix = (t) => {
+    const sort = t.getAttribute('aria-sort');
+    if (t.getAttribute('role') === 'columnheader') t.setAttribute('role', 'button');
+    if (sort === null) return;
+    t.removeAttribute('aria-sort');
+    const label = t.textContent.trim().replace(/\s+/g, ' ');
+    t.setAttribute('aria-label', SORT[sort] ? `Sort by ${label}, ${SORT[sort]}` : `Sort by ${label}`);
   };
-  apply();
-  // Finsweet adds the roles once its list loads, after this runs.
-  const list = document.querySelector('[fs-list-element="sort-trigger"]');
-  if (!list) return;
-  const obs = new MutationObserver(apply);
-  obs.observe(list, { attributes: true, attributeFilter: ['role'] });
-  setTimeout(() => obs.disconnect(), 15000);
+  const obs = new MutationObserver((records) => records.forEach((r) => fix(r.target)));
+  triggers.forEach((t) => {
+    fix(t);
+    obs.observe(t, { attributes: true, attributeFilter: ['role', 'aria-sort'] });
+  });
 }
 
 export default function a11y() {
   mainLandmark();
   iconLinks();
-  priceListRoles();
+  priceListButtons();
 }
