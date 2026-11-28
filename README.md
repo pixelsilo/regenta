@@ -347,6 +347,7 @@ If more developments need this, a CMS switch plus a small module would be better
 - `global/service-slider.js` adds the arrows (one card per click, dimmed and disabled at either end, as before) and click-and-drag with a mouse (one card in the drag direction; a drag doesn't open the card).
 - Measured against Slick at 1440, 900 and 390: same card sizes and start position within 1px. Tested in Chromium and WebKit; Firefox couldn't be started on this machine.
 - The old embed is in `snippets/service-slider-slick.html` if it ever needs rolling back.
+- Featured developments bleeds to the screen edges on tablet and phone, like the services slider: `.fd2_cl` has negative side margins equal to the section padding (-2rem medium, -1rem small) and the same amount back as padding and `scroll-padding-left`, so the first card still lines up with the content. `.fd2_cl.is-mini` (the tiles inside the Contact Buyers card) resets those to 0 so it stays inside its card.
 - Both swipe rows (this and featured developments `.fd2_cl`) hide their scrollbar: `scrollbar-width: none` in the Designer, plus `::-webkit-scrollbar { display: none }` in the code-v2 CSS embed for older Safari.
 
 ## Schema markup (JSON-LD, 27 Nov 2026)
