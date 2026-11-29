@@ -13,6 +13,8 @@
 //
 // The banner (no choice yet), the preferences dialog and the corner button are shown and animated here; their
 // looks are Webflow classes (toggle on: .fs-cc-prefs_checkbox-field.is-on / .fs-cc-prefs_toggle.is-on).
+// In the panel, the main button is "Accept all" (allows everything) until a switch is changed, then
+// "Save my choices" (saves the switches). Reject all turns everything off. All three save and close.
 
 const COOKIE = 'fs-cc';
 const UPDATED = 'fs-cc-updated';
@@ -93,12 +95,23 @@ export default function consent() {
     box.checked = !!state?.consents[box.getAttribute('fs-cc-checkbox')];
     paint(box);
   });
-  boxes.forEach((box) => box.addEventListener('change', () => paint(box)));
+
+  // The panel's main button reads "Accept all" until a switch is changed from how the panel opened, then
+  // "Save my choices" (flipping it back returns to "Accept all"). Reject all is always beside it.
+  const submitLabel = prefs?.querySelector('[fs-cc="submit"] .button-text');
+  let opened = [];
+  const dirty = () => boxes.some((box, i) => box.checked !== opened[i]);
+  const label = () => {
+    if (submitLabel) submitLabel.textContent = dirty() ? 'Save my choices' : 'Accept all';
+  };
+  boxes.forEach((box) => box.addEventListener('change', () => { paint(box); label(); }));
 
   const openPrefs = () => {
     if (!prefs) return;
     lastFocus = document.activeElement;
     fill();
+    opened = boxes.map((box) => box.checked);
+    label();
     show(prefs, 'flex', { opacity: 0 }, 300);
     prefs.querySelector('form')?.animate?.([{ transform: panelOff() }, { transform: 'none' }], { duration: 500, easing: EASE });
     if (prefs.hasAttribute('fs-cc-scroll')) document.body.style.overflow = 'hidden';
@@ -136,6 +149,7 @@ export default function consent() {
     allow: () => save({ analytics: true, marketing: true, personalization: true, uncategorized: true }),
     deny: () => save({}),
     submit: () => {
+      if (!dirty()) return actions.allow();
       const picked = { uncategorized: !!state?.consents.uncategorized };
       boxes.forEach((box) => { picked[box.getAttribute('fs-cc-checkbox')] = box.checked; });
       save(picked);
