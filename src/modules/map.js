@@ -18,6 +18,8 @@ function pinFor(el) {
 
 // data-transit="toggle": a branded "Underground" button (top left) that shows or hides the Tube and
 // rail lines and stations (Google's transit layer). Map controls are made in JS, so the look is set here.
+// The button sits in a wrapper: Google positions the control element itself with inline styles, so
+// restyling the button directly on click would wipe those and drop it behind the map.
 function transitToggle(m) {
   const layer = new google.maps.TransitLayer();
   const button = document.createElement('button');
@@ -37,7 +39,9 @@ function transitToggle(m) {
     layer.setMap(on ? m : null);
     paint(on);
   });
-  m.controls[google.maps.ControlPosition.TOP_LEFT].push(button);
+  const holder = document.createElement('div');
+  holder.appendChild(button);
+  m.controls[google.maps.ControlPosition.TOP_LEFT].push(holder);
 }
 
 export default function map(root) {
@@ -92,14 +96,17 @@ export default function map(root) {
     const lng = parseFloat(root.getAttribute('data-lng'));
     if (Number.isNaN(lat) || Number.isNaN(lng)) return; // no coordinates in the CMS
     const position = { lat, lng };
+    const transit = root.getAttribute('data-transit') === 'toggle';
     const m = new Map(root, {
       center: position,
+      // With the Underground button (Contact Us) it's the only control besides zoom (Luke, 29 Nov 2026).
+      ...(transit && { mapTypeControl: false, streetViewControl: false, fullscreenControl: false }),
       zoom: parseInt(root.getAttribute('data-zoom'), 10) || 13,
       // data-gestures="greedy": scroll and drag the map without holding Ctrl (Contact Us)
       gestureHandling: root.getAttribute('data-gestures') || 'auto',
     });
     new Marker({ position, map: m, title: root.getAttribute('data-title') || '', icon: PIN });
-    if (root.getAttribute('data-transit') === 'toggle') transitToggle(m);
+    if (transit) transitToggle(m);
     // Contact Us: a still Static Maps image ([data-map-static]) covers the map from the first paint;
     // fade it once the live map has drawn, then take it out of the way.
     const still = root.parentElement?.querySelector('[data-map-static]');
