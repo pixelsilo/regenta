@@ -4,7 +4,7 @@
 // its width and wrapping gives a seamless loop. Layout and styling live in Webflow.
 // Visitors who prefer reduced motion get a still row.
 
-const SPEED = 40; // px per second
+const SPEED = 60; // px per second (was 40; a little faster, Elle 1 Dec 2026)
 const EASE = 6; // how quickly it slows down / speeds up (per second)
 
 export default function logoMarquee(root) {

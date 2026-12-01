@@ -113,9 +113,9 @@ function plots() {
     b.addEventListener('click', () => document.querySelector('.pg_cl')?.scrollTo(0, 0));
   });
 
-  const link = document.querySelector('.toggle-link');
-  const frame = document.querySelector('.toggle-frame');
-  const knob = document.querySelector('.toggle-switch');
+  const link = document.querySelector('.toggle-link:not([data-let-toggle])');
+  const frame = link?.querySelector('.toggle-frame');
+  const knob = link?.querySelector('.toggle-switch');
   if (!link || !frame || !knob) return;
   const sharedButton = document.getElementById('price-shared-button');
   const fullButton = document.getElementById('price-button');
@@ -154,6 +154,61 @@ function plots() {
   });
 }
 
+// Homes to let (Elle and Dan, 1 Dec 2026). Plots with a "Private Rent" tenure store the monthly rent
+// as their price, so rent prices get "pcm" after them. When a development has homes for sale and to
+// let, the "To let only" switch ([data-let-toggle], built in Webflow and hidden by its .is-let combo)
+// appears; on, it hides the other plots and the Price heading reads "Price per month". It starts on
+// when the page is opened with ?let (for adverts), e.g. /development/west-street?let.
+// When every plot is to let, there's no switch: the heading just reads "Price per month".
+const isRent = (row) => /\brent\b/i.test(row.querySelector('[fs-list-field="tenure"]')?.textContent || '');
+
+function lettings() {
+  const rows = [...document.querySelectorAll('.pg_ci')];
+  const rent = rows.filter(isRent);
+  if (!rent.length) return;
+
+  rent.forEach((row) => {
+    const price = row.querySelector('[id="price-standard"]');
+    if (!price || price.querySelector('[data-pcm]')) return;
+    const pcm = document.createElement('div');
+    pcm.className = 'pg_item';
+    pcm.setAttribute('data-pcm', '');
+    pcm.textContent = ' pcm';
+    price.appendChild(pcm);
+  });
+
+  const heading = document.querySelector('#price-button .button-text');
+  const setHeading = (monthly) => { if (heading) heading.textContent = monthly ? 'Price per month' : 'Price'; };
+  const toggle = document.querySelector('[data-let-toggle]');
+  if (rent.length === rows.length || !toggle) {
+    setHeading(rent.length === rows.length);
+    return;
+  }
+
+  const frame = toggle.querySelector('.toggle-frame');
+  const knob = toggle.querySelector('.toggle-switch');
+  let on = false;
+  const apply = (next) => {
+    on = next;
+    frame?.classList.toggle('toggle-frame-on', on);
+    knob?.classList.toggle('toggle-switch-on', on);
+    toggle.setAttribute('aria-checked', String(on));
+    rows.forEach((row) => { if (!isRent(row)) row.classList.toggle('hidden', on); });
+    setHeading(on);
+  };
+  toggle.style.display = 'flex';
+  apply(new URLSearchParams(location.search).has('let'));
+  toggle.addEventListener('click', (e) => {
+    e.preventDefault();
+    apply(!on);
+  });
+  toggle.addEventListener('keydown', (e) => {
+    if (e.key !== ' ') return;
+    e.preventDefault();
+    apply(!on);
+  });
+}
+
 // Share button (#shareBtn): native share sheet with the development name and description
 function share() {
   const btn = document.getElementById('shareBtn');
@@ -177,5 +232,6 @@ export default function development() {
   brochure();
   miniNav();
   plots();
+  lettings();
   share();
 }

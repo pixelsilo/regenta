@@ -8,4 +8,11 @@ export default function formatPrice() {
     if (!raw || Number.isNaN(value)) return;
     el.textContent = value.toLocaleString('en-US');
   });
+
+  // Property Search cards: the "To let from £… pcm" line ([data-rent], .li_rent, hidden in Webflow)
+  // shows only when the development has a Rent from (pcm) figure in the CMS (1 Dec 2026).
+  document.querySelectorAll('[data-rent]').forEach((line) => {
+    const amount = line.querySelector('[data-price]');
+    if (amount && amount.textContent.trim() && !amount.classList.contains('w-dyn-bind-empty')) line.style.display = 'block';
+  });
 }

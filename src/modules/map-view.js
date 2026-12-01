@@ -88,7 +88,7 @@ function makeCard(OverlayView, onClose) {
 }
 
 // Price pins (v3.28.0): a small pill on the map with the development's starting price ("£445k",
-// "Soon"), styled in Webflow (.map-pin, .is-active, .is-hover). Centred on the location. Each is
+// "Enquire"), styled in Webflow (.map-pin, .is-active, .is-hover). Centred on the location. Each is
 // an OverlayView with the bits of Marker that the rest of this file uses: setMap, getPosition,
 // addListener('click').
 function makePin(OverlayView, LatLng) {
@@ -122,11 +122,11 @@ function makePin(OverlayView, LatLng) {
   };
 }
 
-// "£445k", "£1.2m"; "Soon" for a development with a price alternative (Coming soon) or no price
+// "£445k", "£1.2m"; "Enquire" (Elle, 1 Dec 2026) for a development with a price alternative (Coming soon) or no price
 function pinLabel(el) {
-  if (el.querySelector('[data-map-price-alt]')?.textContent.trim()) return 'Soon';
+  if (el.querySelector('[data-map-price-alt]')?.textContent.trim()) return 'Enquire';
   const n = parseFloat((el.querySelector('[data-map-price-from] [data-price]')?.textContent || '').replace(/[^\d.]/g, ''));
-  if (!Number.isFinite(n) || n <= 0) return 'Soon';
+  if (!Number.isFinite(n) || n <= 0) return 'Enquire';
   if (n >= 1e6) return `£${+(n / 1e6).toFixed(2)}m`;
   return n < 1e5 ? `£${+(n / 1000).toFixed(1)}k` : `£${Math.round(n / 1000)}k`; // £36.5k, £445k
 }
