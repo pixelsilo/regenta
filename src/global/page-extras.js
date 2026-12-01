@@ -12,8 +12,10 @@ function queryText() {
   });
   // Contact form success: forms send ?department=Sales (buyer form) or ?department=Customer Services
   // (Contact Us). Without one the line would read "Someone from  will be in touch soon".
+  // ?department=ourteam (buyer form, Luke 1 Dec 2026) also reads "our team", lower case.
   const dept = document.getElementById('department-name');
-  if (dept && !params.get('department')) dept.textContent = 'our team';
+  const raw = (params.get('department') || '').toLowerCase().replace(/[\s-]/g, '');
+  if (dept && (!raw || raw === 'ourteam')) dept.textContent = 'our team';
 }
 
 // Property Search: fill the location dropdown (#field-3) from the hidden #location-names list.
