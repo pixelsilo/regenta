@@ -10,6 +10,10 @@ function queryText() {
     const el = document.getElementById(id);
     if (value && el) el.textContent = title(value);
   });
+  // Contact form success: forms send ?department=Sales (buyer form) or ?department=Customer Services
+  // (Contact Us). Without one the line would read "Someone from  will be in touch soon".
+  const dept = document.getElementById('department-name');
+  if (dept && !params.get('department')) dept.textContent = 'our team';
 }
 
 // Property Search: fill the location dropdown (#field-3) from the hidden #location-names list.
