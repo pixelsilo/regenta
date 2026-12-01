@@ -155,11 +155,10 @@ function plots() {
 }
 
 // Homes to let (Elle and Dan, 1 Dec 2026). Plots with a "Private Rent" tenure store the monthly rent
-// as their price, so rent prices get "pcm" after them. When a development has homes for sale and to
-// let, the "To let only" switch ([data-let-toggle], built in Webflow and hidden by its .is-let combo)
-// appears; on, it hides the other plots and the Price heading reads "Price per month". It starts on
-// when the page is opened with ?let (for adverts), e.g. /development/west-street?let.
-// When every plot is to let, there's no switch: the heading just reads "Price per month".
+// as their price, so rent prices get "pcm" after them. The "To let only" switch ([data-let-toggle]) is
+// built in Webflow and shown by CMS conditional visibility (Rent from (pcm) is set), not by this code.
+// On, it hides the other plots and the Price heading reads "Price per month". It starts on when the
+// page is opened with ?let (for adverts), e.g. /development/west-street?let, or when every plot is to let.
 const isRent = (row) => /\brent\b/i.test(row.querySelector('[fs-list-field="tenure"]')?.textContent || '');
 
 function lettings() {
@@ -180,8 +179,9 @@ function lettings() {
   const heading = document.querySelector('#price-button .button-text');
   const setHeading = (monthly) => { if (heading) heading.textContent = monthly ? 'Price per month' : 'Price'; };
   const toggle = document.querySelector('[data-let-toggle]');
-  if (rent.length === rows.length || !toggle) {
-    setHeading(rent.length === rows.length);
+  const allRent = rent.length === rows.length;
+  if (!toggle) {
+    setHeading(allRent);
     return;
   }
 
@@ -196,8 +196,7 @@ function lettings() {
     rows.forEach((row) => { if (!isRent(row)) row.classList.toggle('hidden', on); });
     setHeading(on);
   };
-  toggle.style.display = 'flex';
-  apply(new URLSearchParams(location.search).has('let'));
+  apply(allRent || new URLSearchParams(location.search).has('let'));
   toggle.addEventListener('click', (e) => {
     e.preventDefault();
     apply(!on);
