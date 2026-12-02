@@ -1,33 +1,31 @@
 // Christmas: gentle snow in the top-left corner of the navbar (Luke, 2 Dec 2026).
-// A canvas sits between the navbar's background (.navbar_green, z 0) and its content (.navbar_content, z 1),
+// A canvas sits after the navbar's background (.navbar_green, z 0) and under its content (.navbar_content, z 1),
 // so flakes fall behind the logo and links. Flakes are densest in the top-left corner and fade out towards
-// the right and before the bottom of the navbar, so nothing ever falls below it.
+// the right and before the bottom of the navbar, so nothing shows below it.
+// The navbar changes height as the page scrolls. The canvas keeps a fixed height and the fade follows the
+// navbar's current bottom edge each frame, so the snow carries on smoothly while the navbar resizes.
+// It is the last thing to start: after the page has fully loaded and the browser is idle, then it fades in.
 // Runs 1 December to 6 January only (add ?snow to preview it outside those dates), and not at all for
 // visitors who ask for reduced motion. Flakes take the logo's colour, so they suit the dark and white navs.
 
 const SEASON = (d) => d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6);
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const HEIGHT = 140; // px: taller than the navbar at its largest, so resizing never clips or resets the canvas
 
-export default function navSnow() {
-  const nav = document.querySelector('.navbar');
-  if (!nav || nav.querySelector('[data-nav-snow]')) return;
-  const forced = new URLSearchParams(location.search).has('snow');
-  if (!forced && !SEASON(new Date())) return;
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
+function run(nav) {
+  if (nav.querySelector('[data-nav-snow]')) return;
   const canvas = document.createElement('canvas');
   canvas.setAttribute('data-nav-snow', '');
   canvas.setAttribute('aria-hidden', 'true');
   Object.assign(canvas.style, {
     position: 'absolute', top: '0', left: '0', zIndex: '0', pointerEvents: 'none',
-    width: 'min(34rem, 70%)', height: '100%',
+    width: 'min(34rem, 70%)', height: `${HEIGHT}px`, opacity: '0', transition: 'opacity 1.6s ease',
   });
-  // Last child: after .navbar_green (z 0) so it paints over the background, still under .navbar_content (z 1).
   nav.appendChild(canvas);
   const ctx = canvas.getContext('2d');
   const logo = nav.querySelector('.navbar_logo') || nav;
 
-  let w = 0, h = 0, dpr = 1, colour = '255,255,255';
+  let w = 0, dpr = 1, navH = nav.getBoundingClientRect().height, colour = '255,255,255';
   const flakes = [];
 
   // A flake: depth z (0 far, 1 near) sets size, speed and brightness; each sways on its own rhythm.
@@ -42,17 +40,18 @@ export default function navSnow() {
     f.phase = Math.random() * Math.PI * 2;
     f.alpha = 0.45 + z * 0.5;
     f.x0 = w * Math.random() ** 1.8 - 10;             // most start near the left edge
-    f.y = anywhere ? Math.random() * h : -4 - Math.random() * 10;
+    f.y = anywhere ? Math.random() * navH : -4 - Math.random() * 10;
     f.t = 0;
     return f;
   };
 
+  // Only the width can change (window resizes); the height is fixed.
   const resize = () => {
-    const box = canvas.getBoundingClientRect();
     dpr = Math.min(window.devicePixelRatio || 1, 2);
-    w = box.width; h = box.height;
-    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
-    const target = Math.round(Math.max(16, Math.min(48, w / 9)));
+    w = canvas.getBoundingClientRect().width;
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(HEIGHT * dpr);
+    const target = Math.round(Math.max(18, Math.min(52, w / 8)));
     while (flakes.length < target) flakes.push(spawn({}, true));
     flakes.length = target;
   };
@@ -67,18 +66,19 @@ export default function navSnow() {
     last = now;
     colourTimer += dt;
     if (colourTimer > 0.5) { colourTimer = 0; readColour(); }
+    navH = nav.getBoundingClientRect().height;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, w, h);
+    ctx.clearRect(0, 0, w, HEIGHT);
+    ctx.fillStyle = `rgb(${colour})`;
     for (const f of flakes) {
       f.t += dt;
       f.y += f.vy * dt;
       const x = f.x0 + f.vx * f.t + Math.sin(f.t * f.freq + f.phase) * f.sway;
-      if (f.y > h + 4 || x > w + 4) { spawn(f, false); continue; }
-      // Fade towards the bottom of the navbar and towards the right, so it reads as a corner of snow.
-      const fade = (1 - smooth(0.4, 0.95, f.y / h)) * (1 - smooth(0.25, 1, x / w));
+      if (f.y > HEIGHT || x > w + 4) { spawn(f, false); continue; }
+      // Fade towards the navbar's current bottom edge and towards the right: a corner of snow.
+      const fade = (1 - smooth(0.4, 0.95, f.y / navH)) * (1 - smooth(0.25, 1, x / w));
       if (fade <= 0.01) continue;
       ctx.globalAlpha = f.alpha * fade;
-      ctx.fillStyle = `rgb(${colour})`;
       ctx.beginPath();
       ctx.arc(x, f.y, f.r, 0, Math.PI * 2);
       ctx.fill();
@@ -99,4 +99,20 @@ export default function navSnow() {
   resize();
   readColour();
   start();
+  requestAnimationFrame(() => { canvas.style.opacity = '1'; });
+}
+
+export default function navSnow() {
+  const nav = document.querySelector('.navbar');
+  if (!nav) return;
+  const forced = new URLSearchParams(location.search).has('snow');
+  if (!forced && !SEASON(new Date())) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  // Start last: once everything else has loaded, when the browser has a quiet moment.
+  const whenIdle = () => (window.requestIdleCallback
+    ? window.requestIdleCallback(() => run(nav), { timeout: 3000 })
+    : setTimeout(() => run(nav), 1500));
+  if (document.readyState === 'complete') whenIdle();
+  else window.addEventListener('load', whenIdle, { once: true });
 }
