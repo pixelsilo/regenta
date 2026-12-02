@@ -6,6 +6,7 @@ import copyrightYear from './global/copyright-year.js';
 import formatPrice from './global/format-price.js';
 import hideOnTouch from './global/hide-on-touch.js';
 import nav from './global/nav.js';
+import navSnow from './global/nav-snow.js';
 import testimonialSlider from './global/testimonial-slider.js';
 import development from './global/development.js';
 import pageExtras from './global/page-extras.js';
@@ -43,7 +44,7 @@ import shareModule from './modules/share.js';
 
 // Site-wide behaviour that runs on every page.
 // Order matters: page fixes that change the DOM (prices, location options) run before finsweet loads the filters.
-const GLOBALS = [consent, copyrightYear, formatPrice, hideOnTouch, nav, testimonialSlider, development, pageExtras, faq, sharedOwnershipCalculator, stampDutyCalculator, legacyFilterLinks, filterPanel, propertyFilter, filterSelect, stickyFilters, caseStudyCards, newsStrip, featuredDevelopments, contactPages, countUp, serviceSlider, motion, a11y, submitWait, caseGallery, finsweet];
+const GLOBALS = [consent, copyrightYear, formatPrice, hideOnTouch, nav, navSnow, testimonialSlider, development, pageExtras, faq, sharedOwnershipCalculator, stampDutyCalculator, legacyFilterLinks, filterPanel, propertyFilter, filterSelect, stickyFilters, caseStudyCards, newsStrip, featuredDevelopments, contactPages, countUp, serviceSlider, motion, a11y, submitWait, caseGallery, finsweet];
 
 // Opt-in modules, mounted on [data-module="<name>"] roots
 const MODULES = { map, 'map-view': mapView, 'auto-scroll': autoScroll, 'service-hero': serviceHero, 'purchaser-stories': purchaserStories, 'logo-marquee': logoMarquee, 'case-study-list': caseStudyList, 'news-list': newsList, 'news-article': newsArticle, 'prev-next': prevNextModule, share: shareModule };
