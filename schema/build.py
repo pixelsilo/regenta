@@ -39,10 +39,10 @@ ADDRESS = {
 }
 LANG = "en-GB"
 SERVICES = [  # live services (Customer Care and Scheme Optimisation are drafts)
-    ("Sales", "sales", "Three decades of selling new homes, with sales strategies built for each development."),
-    ("Marketing", "marketing", "Marketing that tells each development's own story, made with London's leading design and media partners."),
-    ("Market Intelligence", "market-intelligence", "Clear, practical research that guides decisions at every stage of a scheme."),
-    ("Development Consultancy", "development-consultancy", "Land acquisition and disposal, planning and valuation advice for landowners, developers, housebuilders and local authorities."),
+    ("New Homes Sales", "sales", "Specialist new homes sales for developers, housing associations and local authorities."),
+    ("Brand & Marketing Strategy", "marketing", "Development brands and marketing strategies that connect with the right audience."),
+    ("Market Intelligence", "market-intelligence", "Insight and analysis to help you understand local markets, assess risk and make informed decisions."),
+    ("Development Consultancy", "development-consultancy", "Advice to help you assess opportunities, optimise schemes and improve commercial outcomes."),
 ]
 
 
@@ -72,7 +72,7 @@ def organization(full=False):
             "slogan": "Setting the benchmark for property consultancy in London and beyond",
             "foundingDate": "1988",
             "founder": {"@type": "Person", "name": "Murray Smith"},
-            "numberOfEmployees": {"@type": "QuantitativeValue", "value": 60},
+            "numberOfEmployees": {"@type": "QuantitativeValue", "value": 35},
             "vatID": "GB739963180",
             "identifier": {"@type": "PropertyValue", "propertyID": "Companies House company number", "value": "02406015"},
             "areaServed": [{"@type": "City", "name": "London"}, {"@type": "Place", "name": "South East England"}],
