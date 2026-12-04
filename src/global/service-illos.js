@@ -83,6 +83,12 @@ const CSS = `
   .funnel.is-in .fh { transform:scale(1); }
   .funnel.is-in .fbar { stroke-dashoffset:48; }
   @media (prefers-reduced-motion: reduce) { .fsvg * { transition:none !important; } }
+  /* overview service cards (.ov-card): on hover or keyboard focus the Explore pill fills sand and its arrow nudges right.
+     The card's own colour change and lift are Webflow hover styles; this part needs the parent's hover, which Webflow can't set. */
+  .ov-card:hover .ov-card_go, .ov-card:focus-visible .ov-card_go { background-color:#e3e5db; color:#0b2b26; }
+  .ov-card:hover .ov-card_arrow, .ov-card:focus-visible .ov-card_arrow { background-color:#0b2b26; color:#e3e5db; }
+  .ov-card_arrow svg { transition:transform .4s cubic-bezier(.2,.8,.2,1); }
+  .ov-card:hover .ov-card_arrow svg, .ov-card:focus-visible .ov-card_arrow svg { transform:translateX(2px); }
 `;
 
 // Illustrations: one language for all four, built from the Regenta mark (the nine-dot diamond)
@@ -144,7 +150,7 @@ const ILLO = {
     o += `<rect class="il-fill il-room" style="--d:1700ms"/>`;
     for (let i = 0; i < 12; i++) o += `<circle class="il-dot il-j" r="4.5" style="--d:${1500 + i*45}ms"/>`;
     o += `<g class="il-zone"><circle class="il-disc" cx="0" cy="0" style="--d:1900ms"/><circle class="il-ring il-dashed" cx="0" cy="0" style="--d:1900ms"/></g>`;
-    return `<svg viewBox="0 0 300 220" fill="none" style="overflow:visible">${o}</svg>`;
+    return `<svg viewBox="-35 0 300 220" fill="none" style="overflow:visible">${o}</svg>`;
   })(),
   // the rectangle of the highlighted room for a layout
   rect(L){ const { a, b, c, d } = L; return { tr:[a, 30, 200, c], bl:[30, b, a, 190], br:[d, c, 200, 190] }[L.room]; },
