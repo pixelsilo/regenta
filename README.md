@@ -160,7 +160,7 @@ Mock: `mocks/mobile-nav.html` (option A). On phones the bar is logo, search and 
 
 ## Service pages: hero intro and reveals (Dec 2026)
 
-- **Hero intro:** a CSS-only embed at the top of `.svc2-hero` on the Services template. The photo (`.svc2-hero_img`) settles from scale 1.06 over 1s, and the eyebrow, title, tagline and intro rise 14px and fade in, 80/140/220/300ms apart, all done by ~0.95s. It runs from first paint with no JS (the bundle loads too late to animate anything on screen at load). The text stays in the HTML and the photo never fades, so SEO and LCP are unaffected. Off with reduced motion.
+- **Hero intro:** a CSS-only embed at the top of `.svc2-hero` on the Services template. The photo (`.svc2-hero_img`) settles from scale 1.06 over 1.4s, and the eyebrow, title, tagline and intro rise 16px and fade in over 0.9s, starting at 100/190/300/420ms, all done by ~1.35s. It runs from first paint with no JS (the bundle loads too late to animate anything on screen at load). The text stays in the HTML and the photo never fades, so SEO and LCP are unaffected. Off with reduced motion.
 - **Scroll reveals** use the homepage's `ps` attributes (see Motion): Services template `svc2-side`, `svc2-mpanel`, `svc-report_panel`, `svc-contact` (`grow`) and the capability list `svc2-cards` (`grow-children`); Professional Services `ov-head` (`grow`) and `ov-cards` (`grow-children`); About `ab-who`, `ab-how`, `ab-why_side`, the "Who we work with" `ov-head` and `ab-together` (`grow`), `ab-steps` and `ab-aud` (`grow-children`). The old `slide-up` attribute on the template's Recent Work section isn't used by any code.
 
 ## Stats bento (`stats` component, `v3.10.1`)
