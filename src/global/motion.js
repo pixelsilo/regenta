@@ -136,8 +136,8 @@ function parallax() {
 // Services cards: the photo zooms, the copy opens, the emblem and arrow slide in and the card fills green.
 // The whole-card link (.ssg_link-block) was hidden until hover; it's always there now so keyboards reach it,
 // and on touch screens the first tap opens the card and the second follows the link (as before).
-// The zoom is on .ssg_image-div (the photo and its hard-light green overlay together), not the photo alone:
-// a photo zooming on its own layer under the blended overlay made the overlay flash off between cards.
+// The zoom is .ssg_image-div.is-hover growing its box (inset 0 to -5%, about 1.1x), not a transform: any transform
+// zoom put the photo on its own GPU layer, and Chrome flashed the cards' overlays off now and then (Dec 2026).
 const SSG_PARTS = '.ssg_image-div, .ssg_copy, .service-card-arrow, .ssg_dots, .ssg_content';
 const TOUCH = window.matchMedia('(hover: none)');
 
