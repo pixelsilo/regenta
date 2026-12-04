@@ -38,10 +38,35 @@ function menuTabs(menu) {
   return { reset: () => show(home) };
 }
 
+// Expandable groups in the phone menu (Dec 2026): a [data-nm-more="<id>"] button opens and closes the .nm_sub with
+// that id (the four services under "Services overview" on the Services tab). Open/closed is .is-open on the group
+// (grid rows 0fr to 1fr, Webflow) and on the button's chevron (.nm_more_icon); closed groups are inert so their
+// links aren't tabbable. The label swaps Show/Hide. Every group closes again each time the menu opens.
+function menuGroups(menu) {
+  const groups = [...(menu?.querySelectorAll('[data-nm-more]') || [])].map((btn) => {
+    const target = document.getElementById(btn.getAttribute('data-nm-more'));
+    if (!target) return null;
+    const label = btn.querySelector('.button-text');
+    const showText = label?.textContent.trim() || '';
+    const set = (open) => {
+      target.classList.toggle('is-open', open);
+      btn.querySelector('.nm_more_icon')?.classList.toggle('is-open', open);
+      btn.setAttribute('aria-expanded', String(open));
+      target.inert = !open;
+      if (label && showText.startsWith('Show')) label.textContent = open ? showText.replace(/^Show/, 'Hide') : showText;
+    };
+    btn.addEventListener('click', () => set(btn.getAttribute('aria-expanded') !== 'true'));
+    set(false);
+    return set;
+  }).filter(Boolean);
+  return { reset: () => groups.forEach((set) => set(false)) };
+}
+
 export default function nav() {
   const toggle = document.querySelector('.toggle-button');
   const menu = document.querySelector('.navbar-mobile');
   const tabs = menuTabs(menu);
+  const groups = menuGroups(menu);
   if (toggle && menu) {
     // The menu icon's three lines turn into a cross through .is-open combos on .nav-burger_line (Webflow);
     // it was a Lottie animation run by a Webflow interaction.
@@ -52,7 +77,7 @@ export default function nav() {
       document.body.style.overflow = open ? 'hidden' : '';
       toggle.setAttribute('aria-expanded', String(open));
       lines().forEach((line) => line.classList.toggle('is-open', open));
-      if (open) tabs?.reset(); // always opens on the side of the page you're on
+      if (open) { tabs?.reset(); groups.reset(); } // always opens on the side of the page you're on, groups closed
     });
   }
 
