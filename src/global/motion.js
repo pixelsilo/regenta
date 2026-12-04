@@ -17,6 +17,13 @@ import cardHover from '../lib/card-hover.js';
 const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)');
 const REVEAL = { duration: 600, stagger: 200, easing: 'cubic-bezier(.25,.46,.45,.94)', start: 0.85 };
 
+// Items in a sideways-snapping list (the services slider's cards) rise in instead of growing: a scaled card has a
+// smaller box, so the list snaps to a different place while it reveals and jumps back ~13px when it finishes.
+function hidden(el) {
+  const snap = el.parentElement && getComputedStyle(el.parentElement).scrollSnapType;
+  return snap && /\b(x|both|inline)\b/.test(snap) ? ['translate', '0 1.5rem'] : ['scale', '0.95'];
+}
+
 function reveals() {
   const groups = [];
   document.querySelectorAll('[ps="grow"]').forEach((el) => groups.push({ trigger: el, items: [el] }));
@@ -30,7 +37,7 @@ function reveals() {
     const box = group.trigger.getBoundingClientRect();
     if (!box.height && !box.width) return; // hidden (tab, closed panel): leave it alone
     if (box.top < line) return; // on screen already
-    group.items.forEach((el) => { el.style.opacity = '0'; el.style.scale = '0.95'; });
+    group.items.forEach((el) => { el.style.opacity = '0'; el.style[hidden(el)[0]] = hidden(el)[1]; });
     waiting.set(group.trigger, group);
   });
   if (!waiting.size) return;
@@ -43,9 +50,10 @@ function reveals() {
       io.unobserve(entry.target);
       waiting.delete(entry.target);
       group.items.forEach((el, i) => {
+        const [prop, from] = hidden(el);
         el.style.opacity = '';
-        el.style.scale = '';
-        el.animate([{ opacity: 0, scale: '0.95' }, { opacity: 1, scale: '1' }], {
+        el.style[prop] = '';
+        el.animate([{ opacity: 0, [prop]: from }, { opacity: 1, [prop]: prop === 'scale' ? '1' : '0 0' }], {
           duration: REVEAL.duration, delay: i * REVEAL.stagger, easing: REVEAL.easing, fill: 'backwards',
         });
       });
