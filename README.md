@@ -161,7 +161,7 @@ Mock: `mocks/mobile-nav.html` (option A). On phones the bar is logo, search and 
 ## Professional Services vs About (Dec 2026)
 
 Elle sent the corporate brochure (3 Dec) as how Dan wanted the About page to look. Its company sections were first built on /about, then (Luke, 4 Dec) split so /about is about Regenta and /professional-services makes the business case:
-- **Professional Services:** hero slider; the restored intro ("Your strategic partner in property development success", 1988, who we work with 01-04); the `service-slider` component; then three components made from the brochure sections: `pro-how-we-work` (in an `ab-sec` section), `pro-why-regenta`, `pro-who-we-work-with`; then stats, case studies, Built by Regenta, news. The illustrated overview cards section (`ov-svc`) is hidden, not deleted.
+- **Professional Services:** hero slider; the restored intro ("Your strategic partner in property development success", 1988, who we work with 01-04); three components made from the brochure sections: `pro-how-we-work` (in an `ab-sec is-flush` section, no top padding so the gap after the intro is the standard 10rem), `pro-why-regenta`, `pro-who-we-work-with` (`ab-sec is-last`, 10rem bottom padding); then stats, case studies, the `service-slider` component, Built by Regenta, news. The illustrated overview cards section (`ov-svc`) is hidden, not deleted.
 - **About:** hero; the brochure "Who we are" (`ab-who`); the restored history section ("With an enviable reputation...", "Established 38 years ago..."); Meet the team; Social Value; stats; services slider; news. The old "What We Do" section stays hidden (Professional Services covers it).
 
 ## Service pages: hero intro and reveals (Dec 2026)
