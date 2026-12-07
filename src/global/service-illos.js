@@ -2,7 +2,8 @@
 // translucent circle in the service photos; sand on green. Mocked in mocks/service-brochure.html.
 // [data-illo="<service slug>"]: the service's drawing, built when it scrolls into view, then a slow idle loop
 //   (Market Intelligence: new data sets; Development Consultancy: the plan re-plans; Brand: ripples and turning
-//   rings; New Homes Sales: homes selling while absorption fills).
+//   rings; New Homes Sales: homes selling while absorption fills). Lettings, Acquisitions and Disposals are drawn
+//   live instead (see LIVE): occupancy over time; homes picked from a stream; offers rising for a home.
 // [data-funnel]: the New Homes Sales "measures that matter" funnel; builds once on scroll.
 // The CSS below only styles the generated SVG parts, which the Designer can't reach. Reduced motion: no build, no loop.
 
@@ -44,7 +45,9 @@ const CSS = `
   @keyframes il-pop { 0% { transform:scale(0); opacity:0; } 60% { transform:scale(1.5); opacity:1; } 100% { transform:scale(1); opacity:.95; } }
   .il-hfill { fill:#e3e5db; opacity:0; transform:scale(.6); transition:transform .5s cubic-bezier(.34,1.56,.64,1), opacity .35s ease; }
   .il-hfill.sold { opacity:.95; transform:scale(1); }
-  .il-seek circle, .il-pick circle { transform-origin:0 0; }
+  /* Disposals: offer bars grow from the baseline; the home glides between its spot and the winning bar */
+  .il-bar { transform-box:fill-box; transform-origin:50% 100%; transform:scaleY(0); transition:transform 1s cubic-bezier(.2,.8,.2,1), fill-opacity .6s ease, stroke-opacity .6s ease; }
+  .il-home { transition:transform 1.2s cubic-bezier(.65,0,.35,1); }
   .il-track { stroke:#e3e5db; stroke-opacity:.2; stroke-width:3; stroke-linecap:round; opacity:0; transition:opacity .6s ease; }
   .is-in .il-track { opacity:1; }
   .il-prog { stroke:#e3e5db; stroke-width:3; stroke-linecap:round; transform:scaleX(0); transform-origin:58px 192px; transition:transform .6s cubic-bezier(.2,.8,.2,1); }
@@ -92,7 +95,7 @@ const CSS = `
   .ov-card:hover .ov-card_arrow svg, .ov-card:focus-visible .ov-card_arrow svg { transform:translateX(2px); }
 `;
 
-// Illustrations: one language for all four, built from the Regenta mark (the nine-dot diamond)
+// Illustrations (the original four): one language for all four, built from the Regenta mark (the nine-dot diamond)
 // and the big translucent circle used in the service photos. Sand on green, nothing else.
 // Two stages: a build when the panel scrolls into view (.is-in), then an idle loop that means something:
 //   Market Intelligence: new data sets come in, the line follows, the peak is re-highlighted.
@@ -114,9 +117,6 @@ const DC = { layouts:[
   { a:88,  b:140, c:84,  d:150, room:'bl' },
   { a:140, b:72,  c:122, d:172, room:'br' } ] };
 const SALES = { cols:4, rows:3, x0:69, y0:52, gx:54, gy:46 };
-const LET = { cols:5, rows:5, x0:90, y0:48, gx:30, gy:26 };
-const ACQ = [[52,140],[100,140],[148,140],[196,140],[244,140],[76,64],[124,64],[172,64],[220,64]];
-const DIS = { plot:'M108 70L188 62L198 140L120 154Z', buyers:[-150,-95,-35,20,75,140,200] };
 const house = (x, y) => `M${x-11} ${y+10}V${y-2}L${x} ${y-12}L${x+11} ${y-2}V${y+10}Z`;
 
 const ILLO = {
@@ -225,84 +225,170 @@ const ILLO = {
     };
     later(svg, run, 900);
   }},
-  // Lettings: a block of flats; windows light as homes are let, the odd one empties and is re-let (occupancy).
-  let: { svg: (() => {
-    const { cols, rows, x0, y0, gx, gy } = LET; let o = '', i = 0;
-    o += `<path class="il-line" pathLength="1" style="--d:100ms" d="M${x0-22} 196V${y0-26}H${x0+(cols-1)*gx+22}V196"/>`;
-    o += `<path class="il-line il-faint" pathLength="1" style="--d:300ms" d="M40 196H260"/>`;
-    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-      const x = x0 + c*gx, y = y0 + r*gy;
-      o += `<rect class="il-hfill" data-i="${i}" x="${x-9}" y="${y-8}" width="18" height="16" rx="2" style="transform-origin:${x}px ${y}px"/>`;
-      o += `<rect class="il-line" pathLength="1" x="${x-9}" y="${y-8}" width="18" height="16" rx="2" style="--d:${400 + i*45}ms"/>`;
-      i++;
-    }
-    o += `<path class="il-line" pathLength="1" style="--d:1300ms" d="M${150-12} 196V176H${150+12}V196"/>`;
-    return `<svg viewBox="0 0 300 210" fill="none">${o}</svg>`;
-  })(), idle(svg){
-    const wins = [...svg.querySelectorAll('.il-hfill')], n = wins.length;
-    const pick = (on) => { const f = wins.filter(w => w.classList.contains('sold') === on); return f[Math.floor(Math.random()*f.length)]; };
-    const fill = () => {
-      const w = pick(false); if (w) w.classList.add('sold');
-      if (wins.filter(x => x.classList.contains('sold')).length < n - 2) later(svg, fill, 220 + Math.random()*260);
-      else later(svg, churn, 1600);
-    };
-    // once nearly full: a home empties, then is re-let a moment later
-    const churn = () => {
-      const w = pick(true); if (w) { w.classList.remove('sold'); later(svg, () => { const v = pick(false); if (v) v.classList.add('sold'); }, 1400); }
-      later(svg, churn, 2600);
-    };
-    later(svg, fill, 700);
-  }},
-  // Acquisitions: a street of homes; a search ring moves between them and each one it settles on is secured.
-  acq: { svg: (() => {
-    let o = `<path class="il-line il-faint" pathLength="1" style="--d:100ms" d="M24 150H276"/>`;
-    o += `<path class="il-line il-faint" pathLength="1" style="--d:250ms" d="M24 74H276"/>`;
-    ACQ.forEach(([x, y], i) => {
-      o += `<path class="il-hfill" data-i="${i}" style="transform-origin:${x}px ${y}px" d="${house(x, y)}"/>`;
-      o += `<path class="il-line" pathLength="1" style="--d:${350 + i*80}ms" d="${house(x, y)}"/>`;
-    });
-    o += `<g class="il-seek" style="transform:translate(${ACQ[0][0]}px,${ACQ[0][1]}px);transition:transform 1.1s cubic-bezier(.65,0,.35,1)">${dot(0, 0, 24, 'il-ring il-dashed', 1300)}${dot(0, 0, 24, 'il-disc', 1300)}</g>`;
-    return `<svg viewBox="0 0 300 210" fill="none">${o}</svg>`;
-  })(), idle(svg){
-    const homes = [...svg.querySelectorAll('.il-hfill')], seek = svg.querySelector('.il-seek');
-    const run = () => {
-      const order = homes.map((_, i) => i).sort(() => Math.random() - .5).slice(0, 4); let k = 0;
-      const step = () => {
-        const i = order[k], [x, y] = ACQ[i];
-        seek.style.transform = `translate(${x}px,${y}px)`;
-        later(svg, () => homes[i].classList.add('sold'), 1000);
-        k++;
-        if (k < order.length) later(svg, step, 2000);
-        else later(svg, () => { homes.forEach(h => h.classList.remove('sold')); later(svg, run, 1200); }, 2600);
-      };
-      step();
-    };
-    later(svg, run, 600);
-  }},
-  // Disposals: a land plot; interest ripples out to purchasers around it, and one is chosen.
-  dis: { svg: (() => {
-    const cx = 150, cy = 108; let o = '';
-    o += pulse(cx, cy, 34, 0, 'il-ripple') + pulse(cx, cy, 34, 1500, 'il-ripple') + pulse(cx, cy, 34, 3000, 'il-ripple');
-    o += `<path class="il-fill" style="--d:900ms" d="${DIS.plot}"/>`;
-    o += `<path class="il-line" pathLength="1" style="--d:150ms" d="${DIS.plot}"/>`;
-    [[-1,0],[0,-1],[0,0],[1,0],[0,1]].forEach(([p, q], i) => o += dot(cx + p*13, cy + q*13, 4.5, 'il-dot', 500 + i*70));
-    o += dot(cx, cy, 92, 'il-ring', 1000);
-    DIS.buyers.forEach((deg, i) => { const t = deg*Math.PI/180; o += dot(cx + 92*Math.cos(t), cy + 92*Math.sin(t), 6, 'il-dot il-buyer', 1300 + i*110, `data-i="${i}"`); });
-    o += `<g class="il-pick" style="opacity:0;transition:opacity .6s ease,transform 1s cubic-bezier(.65,0,.35,1)">${dot(0, 0, 13, 'il-ring', 0)}</g>`;
-    return `<svg viewBox="0 0 300 216" fill="none">${o}</svg>`;
-  })(), idle(svg){
-    const cx = 150, cy = 108, pick = svg.querySelector('.il-pick'); let last = -1;
-    const next = () => {
-      let i; do { i = Math.floor(Math.random()*DIS.buyers.length); } while (i === last); last = i;
-      const t = DIS.buyers[i]*Math.PI/180;
-      pick.style.transform = `translate(${cx + 92*Math.cos(t)}px,${cy + 92*Math.sin(t)}px)`;
-      pick.style.opacity = '1';
-      later(svg, next, 3600);
-    };
-    later(svg, next, 1500);
-  }}
+  // Lettings, Acquisitions and Disposals are drawn live by LIVE below (their motion is continuous, not build-then-idle).
+  let: { live: true }, acq: { live: true }, dis: { live: true },
 };
 ILLO.dc.svg = ILLO.dc.svg; // drawn on first show via ILLO.dc.draw
+
+// Live drawings (Luke, 7 Dec 2026; mocked in mocks/dev/illos-v3.html). Each takes an empty svg and runs until the
+// page closes. With reduced motion they draw one still frame.
+//   Lettings: occupancy over time. Rows are homes, time runs right to left past a "now" line; tenancies are bands
+//     with short gaps (voids) before the next tenant, who arrives with a small pulse.
+//   Acquisitions: homes stream down three lanes like traffic; now and then one is lifted out and carried into an
+//     open 3 x 3 portfolio grid; when it's full the grid clears.
+//   Disposals: the home waits on the left while offers rise in rounds; the best is chosen and the home moves to it.
+const NS = 'http://www.w3.org/2000/svg', SAND = '#e3e5db', CARD = '#173833';
+const HOUSE = 'M-11 10V-2L0-12L11-2V10Z';
+const mk = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const rnd = (a, b) => a + Math.random()*(b - a);
+let fadeN = 0;
+// a soft fade at the edges of a moving area; returns the mask's url
+function fadeMask(svg, x, y, w, h, vertical) {
+  const id = 'il-fade-' + (++fadeN), defs = mk('defs', {}, svg);
+  const g = mk('linearGradient', { id: id + 'g', x1:0, y1:0, x2: vertical ? 0 : 1, y2: vertical ? 1 : 0 }, defs);
+  [[0, 0], [.14, 1], [.86, 1], [1, 0]].forEach(([o, a]) => mk('stop', { offset:o, 'stop-color':'#fff', 'stop-opacity':a }, g));
+  const m = mk('mask', { id, maskUnits:'userSpaceOnUse', x, y, width:w, height:h }, defs);
+  mk('rect', { x, y, width:w, height:h, fill:`url(#${id}g)` }, m);
+  return `url(#${id})`;
+}
+function tweenP(ms, f) {
+  return new Promise(res => { const t0 = performance.now();
+    const step = now => { const k = Math.min(1, (now - t0)/ms); f(ease(k)); if (k < 1) requestAnimationFrame(step); else res(); };
+    requestAnimationFrame(step); });
+}
+
+const LIVE = {
+  let(svg, still) {
+    const ROWS = [44, 74, 104, 134, 164], X0 = 58, NOW = 222, PX = 14; // PX: pixels per second of time
+    const mask = fadeMask(svg, X0, 20, NOW - X0 + 4, 180, false);
+    ROWS.forEach(y => mk('path', { d:HOUSE, transform:`translate(32 ${y}) scale(.72)`, fill:'none', stroke:SAND, 'stroke-width':2.2, 'stroke-linejoin':'round' }, svg));
+    ROWS.forEach(y => mk('line', { x1:X0, y1:y, x2:NOW, y2:y, stroke:SAND, 'stroke-opacity':.1, 'stroke-width':12, 'stroke-linecap':'round' }, svg));
+    mk('line', { x1:NOW, y1:24, x2:NOW, y2:184, stroke:SAND, 'stroke-width':1.5, 'stroke-dasharray':'2 5', 'stroke-opacity':.6 }, svg);
+    const layer = mk('g', { mask }, svg), pulses = mk('g', {}, svg);
+    if (still) {
+      ROWS.forEach((y, i) => [[X0 + 6, 120 + i*14], [132 + i*14, NOW - 6]].forEach(([a, b]) =>
+        mk('line', { x1:a, x2:b, y1:y, y2:y, stroke:SAND, 'stroke-width':12, 'stroke-linecap':'round', 'stroke-opacity':.92 }, layer)));
+      return;
+    }
+    const t0 = performance.now()/1000;
+    const rows = ROWS.map((y, i) => ({ y, bands:[], next:t0 + .3 + i*.35, endAt:0 }));
+    const pulse = y => {
+      const c = mk('circle', { cx:NOW, cy:y, r:6, fill:SAND }, pulses);
+      c.animate([{ r:6, opacity:1 }, { r:16, opacity:0 }], { duration:900, easing:'cubic-bezier(.2,.6,.3,1)' }).onfinish = () => c.remove();
+    };
+    const frame = () => {
+      const t = performance.now()/1000;
+      rows.forEach(r => {
+        const cur = r.bands[r.bands.length - 1];
+        if (cur && cur.end === null && t >= r.endAt) cur.end = r.endAt;      // a tenancy ends: a void opens
+        if ((!cur || cur.end !== null) && t >= r.next) {                    // a new tenant moves in
+          r.bands.push({ start:t, end:null, node:mk('line', { y1:r.y, y2:r.y, stroke:SAND, 'stroke-width':12, 'stroke-linecap':'round' }, layer) });
+          r.endAt = t + rnd(5, 11); r.next = r.endAt + rnd(.5, 1.4);
+          pulse(r.y);
+        }
+        r.bands.forEach(b => {
+          const x1 = NOW - (t - b.start)*PX, x2 = b.end === null ? NOW : NOW - (t - b.end)*PX;
+          b.node.setAttribute('x1', Math.max(x1, X0 - 20) + 6); b.node.setAttribute('x2', x2 - 6);
+          b.node.setAttribute('stroke-opacity', x2 - x1 > 12 ? .92 : 0);
+        });
+        r.bands = r.bands.filter(b => { const gone = b.end !== null && NOW - (t - b.end)*PX < X0 - 20; if (gone) b.node.remove(); return !gone; });
+      });
+      requestAnimationFrame(frame);
+    };
+    frame();
+  },
+
+  acq(svg, still) {
+    const LANES = [38, 78, 118], TOP = 14, BOT = 196, SPEED = [22, 30, 18]; // px per second per lane
+    const mask = fadeMask(svg, 16, TOP, 130, BOT - TOP, true);
+    mk('line', { x1:156, y1:TOP + 10, x2:156, y2:BOT - 10, stroke:SAND, 'stroke-opacity':.18, 'stroke-width':1.5 }, svg);
+    const slots = [];
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
+      const x = 196 + c*36, y = 58 + r*40; slots.push([x, y]);
+      mk('rect', { x:x - 15, y:y - 15, width:30, height:30, rx:4, fill:'none', stroke:SAND, 'stroke-opacity':.22, 'stroke-width':1.25, 'stroke-dasharray':'3 4' }, svg);
+    }
+    const stream = mk('g', { mask }, svg), top = mk('g', {}, svg), cars = [];
+    const make = (lane, y) => {
+      const g = mk('g', {}, stream);
+      mk('path', { d:HOUSE, fill:SAND, 'fill-opacity':0, stroke:SAND, 'stroke-width':1.75, 'stroke-linejoin':'round' }, g);
+      const c = { g, lane, x:LANES[lane], y, s:.85, held:false }; cars.push(c); return c;
+    };
+    const place = c => c.g.setAttribute('transform', `translate(${c.x} ${c.y}) scale(${c.s})`);
+    LANES.forEach((_, l) => { let y = BOT; while (y > TOP - 30) { make(l, y); y -= rnd(34, 70); } });
+    if (still) {
+      cars.forEach(place);
+      slots.slice(0, 4).forEach(([x, y]) => mk('path', { d:HOUSE, fill:SAND, transform:`translate(${x} ${y})` }, top));
+      return;
+    }
+    let last = performance.now();
+    const frame = now => {
+      const dt = Math.min(.1, (now - last)/1000); last = now;
+      LANES.forEach((_, l) => {
+        const lane = cars.filter(c => c.lane === l && !c.held);
+        lane.forEach(c => { c.y += SPEED[l]*dt; });
+        if (Math.min(...lane.map(c => c.y), 999) > TOP - 30 + rnd(30, 60)) make(l, TOP - 30); // keep the traffic coming
+      });
+      cars.forEach(place);
+      for (let i = cars.length - 1; i >= 0; i--) if (!cars[i].held && cars[i].y > BOT + 30) { cars[i].g.remove(); cars.splice(i, 1); }
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+    (async () => {
+      await sleep(1200);
+      for (;;) {
+        for (let n = 0; n < slots.length; n++) {
+          await sleep(rnd(900, 1700));
+          const choice = cars.filter(c => !c.held && c.y > 60 && c.y < 150);
+          if (!choice.length) { n--; continue; }
+          const c = choice[Math.floor(Math.random()*choice.length)];
+          c.held = true; top.appendChild(c.g);
+          c.g.firstChild.setAttribute('fill-opacity', .95);                 // lifted: it fills and grows
+          await tweenP(350, e => { c.s = .85 + .4*e; });
+          const x0 = c.x, y0 = c.y, [tx, ty] = slots[n];                   // carried over to the next free cell
+          await tweenP(1000, e => { c.x = x0 + (tx - x0)*e; c.y = y0 + (ty - y0)*e - Math.sin(e*Math.PI)*18; c.s = 1.25 - .25*e; });
+        }
+        await sleep(2400);
+        const held = cars.filter(c => c.held);                             // the grid clears for the next round
+        await tweenP(600, e => held.forEach(c => c.g.setAttribute('opacity', 1 - e)));
+        held.forEach(c => { c.g.remove(); cars.splice(cars.indexOf(c), 1); });
+        await sleep(600);
+      }
+    })();
+  },
+
+  dis(svg, still) {
+    const BASE = 178, XS = [128, 164, 200, 236, 272], W = 20, H = 118, HOME = [54, BASE - 19], SCALE = 1.9;
+    mk('line', { x1:20, y1:BASE, x2:280, y2:BASE, stroke:SAND, 'stroke-opacity':.4, 'stroke-width':1.5 }, svg);
+    const bars = XS.map(x => mk('rect', { x:x - W/2, y:BASE - H, width:W, height:H, rx:4, class:'il-bar', fill:SAND, 'fill-opacity':.14, stroke:SAND, 'stroke-width':1.5, 'stroke-opacity':.55 }, svg));
+    const home = mk('g', { class:'il-home' }, svg);
+    mk('path', { d:HOUSE, fill:SAND }, home);
+    mk('rect', { x:-3, y:2, width:6, height:8, fill:CARD }, home);
+    const put = (x, y, s) => { home.style.transform = `translate(${x}px,${y}px) scale(${s})`; };
+    const setH = (b, k) => { b.style.transform = `scaleY(${k})`; };
+    put(...HOME, SCALE);
+    if (still) { [.35, .6, .45, .8, .5].forEach((k, i) => setH(bars[i], k)); return; }
+    (async () => {
+      await sleep(600);
+      for (;;) {
+        let h = bars.map(() => rnd(.18, .5));                                // round one: offers come in
+        for (let i = 0; i < bars.length; i++) { setH(bars[i], h[i]); await sleep(180); }
+        await sleep(1400);
+        h = h.map(v => Math.random() < .6 ? Math.min(.92, v + rnd(.12, .36)) : v); // round two: some raise
+        bars.forEach((b, i) => setH(b, h[i]));
+        await sleep(1500);
+        const w = h.indexOf(Math.max(...h));                                 // the best offer is chosen
+        bars.forEach((b, i) => { b.setAttribute('fill-opacity', i === w ? .95 : .05); b.setAttribute('stroke-opacity', i === w ? 0 : .22); });
+        await sleep(700);
+        put(XS[w], BASE - H*h[w] - 13.5, 1.05);                              // and the home moves across to it
+        await sleep(2800);
+        bars.forEach(b => { setH(b, 0); b.setAttribute('fill-opacity', .14); b.setAttribute('stroke-opacity', .55); });
+        put(...HOME, SCALE);
+        await sleep(1600);
+      }
+    })();
+  },
+};
 // Start the idle loop once the build has settled.
 function startIdle(el, k){
   const svg = el.querySelector('svg');
@@ -333,7 +419,7 @@ export default function serviceIllos() {
     el.dataset.illoReady = '1';
     el.dataset.k = k;
     el.classList.add('illo');
-    el.innerHTML = ILLO[k].svg;
+    el.innerHTML = ILLO[k].live ? '<svg viewBox="0 0 300 210" fill="none"></svg>' : ILLO[k].svg;
     if (k === 'dc') ILLO.dc.draw(el.querySelector('svg'), DC.layouts[0]);
   });
 
@@ -342,7 +428,9 @@ export default function serviceIllos() {
     const el = e.target;
     io.unobserve(el);
     el.classList.add('is-in');
-    if (el.dataset.k && !reduce) startIdle(el, el.dataset.k);
+    const k = el.dataset.k;
+    if (k && LIVE[k]) LIVE[k](el.querySelector('svg'), reduce);
+    else if (k && !reduce) startIdle(el, k);
   }), { threshold: 0.45 });
   illos.filter((el) => el.dataset.k).forEach((el) => io.observe(el));
   funnels.forEach((el) => io.observe(el));
