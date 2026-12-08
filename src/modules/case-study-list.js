@@ -10,7 +10,7 @@
 //                               sand / photo, styled as combo classes in Webflow
 //       .csl-tag                the card's service pills (nested list of Related Services)
 //       [data-csl-launch] .cs-stat_value   bound to the launch date; shown as just the year
-//       .cs-stat_value          the first is Number of units (homes), summed for the hero
+//       .csl-stat (no data-csl-launch) .cs-stat_value   Number of units (homes), summed for the hero
 //   [data-csl-filter="<name>"]  filter buttons: desktop chips (.csl-chip) and phone sheet options (.csl-opt);
 //                               "" = all. Active state: .is-active on both
 //   [data-csl-count]            "18 case studies"; [data-csl-value] the phone button's current service
@@ -30,7 +30,8 @@ export default function caseStudyList(root) {
   const cards = [...root.querySelectorAll('.cs-card')].map((el) => ({
     el,
     services: [...el.querySelectorAll('.csl-tag')].map(text),
-    homes: Number.parseInt(text(el.querySelector('.cs-stat_value')).replace(/[^\d]/g, ''), 10) || 0,
+    // Homes only (Webflow drops a stat whose field is empty, so don't just take the first value)
+    homes: Number.parseInt(text(el.querySelector('.csl-stat:not([data-csl-launch]) .cs-stat_value')).replace(/[^\d]/g, ''), 10) || 0,
   }));
   if (!list || !cards.length) return;
 
