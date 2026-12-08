@@ -1,37 +1,76 @@
-// Case studies listing (/case-studies, layout B "index list"). Mock: mocks/case-studies-list.html.
-// Root: the section with data-module="case-study-list". Everything is built and styled in Webflow; this
-// only filters the rows by service, keeps the counts current, opens the phone filter sheet and shows the
-// desktop photo preview.
+// Case studies listing (/case-studies, #57). Mock: mocks/case-studies-v2.html.
+// A wall of photo cards laid out like Purchaser Stories, filtered by service.
+// Root: the section with data-module="case-study-list". Everything is built and styled in Webflow
+// (cards, card styles, chips, sheet); this only lays the cards out in columns, filters them by service,
+// keeps the counts and hero figures current, and shows the launch date as a year.
 //
-//   .csl-row                    one per case study (Collection Item); its service tags are .csl-tag
-//   [data-csl-filter="<name>"]  filter buttons: desktop pills (.csl-chip) and phone sheet options (.csl-opt);
+//   .cs-grid                    the Collection List; its items are laid out in .cs-col columns here
+//     .cs-card                  one per case study (Collection Item). Its class (and its photo's, body's,
+//                               shade's and summary's) is bound to the Card style option: normal / tall /
+//                               sand / photo, styled as combo classes in Webflow
+//       .csl-tag                the card's service pills (nested list of Related Services)
+//       [data-csl-launch] .cs-stat_value   bound to the launch date; shown as just the year
+//       .cs-stat_value          the first is Number of units (homes), summed for the hero
+//   [data-csl-filter="<name>"]  filter buttons: desktop chips (.csl-chip) and phone sheet options (.csl-opt);
 //                               "" = all. Active state: .is-active on both
-//   [data-csl-count]            "16 case studies"; [data-csl-value] the phone button's current service
+//   [data-csl-count]            "18 case studies"; [data-csl-value] the phone button's current service
 //   .csl-opt_n                  count beside each sheet option
 //   [data-csl-open] / [data-csl-sheet] (.is-open) / [data-csl-close]   the phone filter sheet
-//   [data-csl-launch] .csl-stat_value   bound to the launch date; shown as just the year
-//   [data-csl-peek] .csl-peek_img       desktop hover preview (.is-on), fed by each row's Thumbnail image
+//   [data-cs-fig="count|homes"] .button-text   hero figures (anywhere on the page)
+//
+// Layout: cards go left to right into the shortest column (3 columns, 2 below 992px, 1 below 600px),
+// newest first as the Collection List sorts them.
 
+const COLS = [[599, 1], [991, 2], [Infinity, 3]];
 const text = (el) => (el?.textContent || '').trim();
 const plural = (n) => `${n} case ${n === 1 ? 'study' : 'studies'}`;
 
 export default function caseStudyList(root) {
-  const rows = [...root.querySelectorAll('.csl-row')].map((el) => ({
+  const list = root.querySelector('.cs-grid');
+  const cards = [...root.querySelectorAll('.cs-card')].map((el) => ({
     el,
     services: [...el.querySelectorAll('.csl-tag')].map(text),
-    img: el.querySelector('.csl-row_img'),
-    ar: el.querySelector('.csl-row_ar'),
+    homes: Number.parseInt(text(el.querySelector('.cs-stat_value')).replace(/[^\d]/g, ''), 10) || 0,
   }));
-  if (!rows.length) return;
+  if (!list || !cards.length) return;
 
   // Launch date as a year ("Feb 28, 2025" -> "2025")
-  root.querySelectorAll('[data-csl-launch] .csl-stat_value').forEach((v) => {
+  root.querySelectorAll('[data-csl-launch] .cs-stat_value').forEach((v) => {
     const year = text(v).match(/\d{4}/);
     if (year) v.textContent = year[0];
   });
 
+  // Hero figures, from the cards themselves
+  const fig = (name, value) => {
+    const el = document.querySelector(`[data-cs-fig="${name}"] .button-text`);
+    if (el) el.textContent = value.toLocaleString('en-GB');
+  };
+  fig('count', cards.length);
+  fig('homes', cards.reduce((n, c) => n + c.homes, 0));
+
+  // --- layout: columns filled left to right -------------------------------------------
+  let filter = '';
+  let colCount = 0;
+  function layout(force) {
+    const n = COLS.find(([w]) => window.innerWidth <= w)[1];
+    if (n === colCount && !force) return;
+    colCount = n;
+    const cols = Array.from({ length: n }, () => {
+      const col = document.createElement('div');
+      col.className = 'cs-col';
+      return col;
+    });
+    list.replaceChildren(...cols);
+    list.removeAttribute('role'); // cards sit in columns now, not a list
+    cards.forEach((c) => {
+      if (filter && !c.services.includes(filter)) return;
+      cols.reduce((a, b) => (b.offsetHeight < a.offsetHeight ? b : a)).appendChild(c.el);
+    });
+  }
+
+  // --- filters ---------------------------------------------------------------------------
   const buttons = [...root.querySelectorAll('[data-csl-filter]')];
-  const countOf = (s) => rows.filter((r) => !s || r.services.includes(s)).length;
+  const countOf = (s) => cards.filter((c) => !s || c.services.includes(s)).length;
   buttons.forEach((b) => {
     const s = b.getAttribute('data-csl-filter') || '';
     const n = countOf(s);
@@ -45,19 +84,15 @@ export default function caseStudyList(root) {
   const sheet = root.querySelector('[data-csl-sheet]');
 
   function setFilter(s) {
-    let shown = 0;
-    rows.forEach((r) => {
-      const on = !s || r.services.includes(s);
-      r.el.style.display = on ? '' : 'none';
-      if (on) shown += 1;
-    });
+    filter = s;
     buttons.forEach((b) => {
       const on = (b.getAttribute('data-csl-filter') || '') === s;
       b.classList.toggle('is-active', on);
       b.setAttribute('aria-pressed', String(on));
     });
-    if (count) count.textContent = plural(shown);
+    if (count) count.textContent = plural(countOf(s));
     if (value) value.textContent = s || 'All services';
+    layout(true);
   }
 
   const openSheet = () => {
@@ -84,27 +119,15 @@ export default function caseStudyList(root) {
     if (e.target.closest('[data-csl-close]')) closeSheet();
   });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); });
-  setFilter('');
 
-  // Desktop: a photo preview follows the cursor over each row
-  const peek = root.querySelector('[data-csl-peek]');
-  const peekImg = peek?.querySelector('img');
-  let hovered = null;
-  const hover = (r) => {
-    if (hovered === r) return;
-    hovered?.ar?.classList.remove('is-hover');
-    hovered = r;
-    r?.ar?.classList.add('is-hover');
-  };
-  root.addEventListener('mousemove', (e) => {
-    const el = e.target.closest('.csl-row');
-    const r = el && rows.find((x) => x.el === el);
-    hover(r || null);
-    if (!peek || !r || window.innerWidth < 992 || !r.img) { peek?.classList.remove('is-on'); return; }
-    const src = r.img.currentSrc || r.img.src;
-    if (src && peekImg.getAttribute('src') !== src) peekImg.src = src;
-    peek.style.transform = `translate(${Math.min(e.clientX + 24, window.innerWidth - peek.offsetWidth - 16)}px, ${Math.max(12, e.clientY - peek.offsetHeight / 2)}px)`;
-    peek.classList.add('is-on');
+  setFilter('');
+  let resizeQueued = false;
+  window.addEventListener('resize', () => {
+    if (resizeQueued) return;
+    resizeQueued = true;
+    requestAnimationFrame(() => { resizeQueued = false; layout(); });
   });
-  root.addEventListener('mouseleave', () => { peek?.classList.remove('is-on'); hover(null); });
+  // Re-pack once fonts and photos have their real heights
+  document.fonts?.ready.then(() => layout(true));
+  window.addEventListener('load', () => layout(true));
 }
