@@ -30,12 +30,13 @@
 //       [data-modal-close] (one or more), [data-modal-panel]
 //
 // Order: highest Order first, then reviews with no Order, newest first.
-// Layout: cards go left to right into the shortest column (3 columns, 2 below 992px, 1 below 600px).
+// Layout: cards go left to right into the shortest column (3 columns, 2 below 992px, 1 below 480px).
 // Classes added (styled in Webflow): filter .is-active,
 // modal .is-open, body .is-modal-open,
 // .review-callout on the italic phrase, .review-highlight on the excerpt inside the popup.
 
-const COLS = [[599, 1], [991, 2], [Infinity, 3]];
+// Match .stories-list's columns in Webflow (3, 2 from 991px, 1 from 479px), which lay the cards out before this runs
+const COLS = [[479, 1], [991, 2], [Infinity, 3]];
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const text = (el) => (el?.textContent || '').trim();
 const on = (v) => /^(true|1|yes)$/i.test(String(v || '').trim());
