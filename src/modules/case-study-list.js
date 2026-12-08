@@ -2,7 +2,7 @@
 // A wall of photo cards laid out like Purchaser Stories, filtered by service.
 // Root: the section with data-module="case-study-list". Everything is built and styled in Webflow
 // (cards, card styles, chips, sheet); this only lays the cards out in columns, filters them by service,
-// keeps the counts and hero figures current, and shows the launch date as a year.
+// keeps the counts current, and shows the launch date as a year.
 //
 //   .cs-grid                    the Collection List; its items are laid out in .cs-col columns here
 //     .cs-card                  one per case study (Collection Item). Its class (and its photo's, body's,
@@ -10,18 +10,17 @@
 //                               sand / photo, styled as combo classes in Webflow
 //       .csl-tag                the card's service pills (nested list of Related Services)
 //       [data-csl-launch] .cs-stat_value   bound to the launch date; shown as just the year
-//       .csl-stat (no data-csl-launch) .cs-stat_value   Number of units (homes), summed for the hero
 //   [data-csl-filter="<name>"]  filter buttons: desktop chips (.csl-chip) and phone sheet options (.csl-opt);
 //                               "" = all. Active state: .is-active on both
 //   [data-csl-count]            "18 case studies"; [data-csl-value] the phone button's current service
 //   .csl-opt_n                  count beside each sheet option
 //   [data-csl-open] / [data-csl-sheet] (.is-open) / [data-csl-close]   the phone filter sheet
-//   [data-cs-fig="count|homes"] .button-text   hero figures (anywhere on the page)
 //
-// Layout: cards go left to right into the shortest column (3 columns, 2 below 992px, 1 below 600px),
+// Layout: cards go left to right into the shortest column (3 columns, 2 below 992px, 1 below 480px),
 // newest first as the Collection List sorts them.
 
-const COLS = [[599, 1], [991, 2], [Infinity, 3]];
+// Match .cs-grid's columns in Webflow (3, 2 from 991px, 1 from 479px), which lay the cards out before this runs
+const COLS = [[479, 1], [991, 2], [Infinity, 3]];
 const text = (el) => (el?.textContent || '').trim();
 const plural = (n) => `${n} case ${n === 1 ? 'study' : 'studies'}`;
 
@@ -30,8 +29,6 @@ export default function caseStudyList(root) {
   const cards = [...root.querySelectorAll('.cs-card')].map((el) => ({
     el,
     services: [...el.querySelectorAll('.csl-tag')].map(text),
-    // Homes only (Webflow drops a stat whose field is empty, so don't just take the first value)
-    homes: Number.parseInt(text(el.querySelector('.csl-stat:not([data-csl-launch]) .cs-stat_value')).replace(/[^\d]/g, ''), 10) || 0,
   }));
   if (!list || !cards.length) return;
 
@@ -40,14 +37,6 @@ export default function caseStudyList(root) {
     const year = text(v).match(/\d{4}/);
     if (year) v.textContent = year[0];
   });
-
-  // Hero figures, from the cards themselves
-  const fig = (name, value) => {
-    const el = document.querySelector(`[data-cs-fig="${name}"] .button-text`);
-    if (el) el.textContent = value.toLocaleString('en-GB');
-  };
-  fig('count', cards.length);
-  fig('homes', cards.reduce((n, c) => n + c.homes, 0));
 
   // --- layout: columns filled left to right -------------------------------------------
   let filter = '';
