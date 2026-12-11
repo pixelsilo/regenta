@@ -5,6 +5,7 @@
 //     [data-rev-fade]                gradient over the bottom of the list
 //   [data-rev-more]                  the button: a link to /purchaser-stories, so it works without this script
 //     [data-rev-label]               its text ("Load more")
+//     [data-rev-icon-more]           down arrow for "Load more", hidden with .is-hidden once it becomes the link
 //     [data-rev-icon]                arrow-out icon, hidden with .is-hidden until the button becomes the link
 //
 // Three reviews show in full. Any more (up to three) peek out under the fade with "Load more".
@@ -21,6 +22,7 @@ export default function reviewMore(root) {
   const btn = root.querySelector('[data-rev-more]');
   const label = btn?.querySelector('[data-rev-label]');
   const icon = btn?.querySelector('[data-rev-icon]');
+  const iconMore = btn?.querySelector('[data-rev-icon-more]');
   const extra = items.slice(SHOWN);
   let open = false;
 
@@ -29,6 +31,7 @@ export default function reviewMore(root) {
     if (fade) fade.style.display = 'none';
     if (label) label.textContent = 'See all purchaser stories';
     icon?.classList.remove('is-hidden');
+    iconMore?.classList.add('is-hidden');
   };
 
   const peek = (on) => {
