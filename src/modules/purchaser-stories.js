@@ -50,7 +50,7 @@ const hide = (el, off) => { if (el) { el.hidden = off; el.style.display = off ? 
 const OLD_NAME = /(?<!\bon )\bsite ?sales(?: property group)?\b/gi;
 const HAS_OLD_NAME = new RegExp(OLD_NAME.source, 'i'); // no g flag, so test() keeps no state
 const SKIP = '.brand-name, [data-review-full], [data-review-title], [data-review-link]';
-function rename(root, toRegenta) {
+export function rename(root, toRegenta) {
   if (!root) return;
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
     acceptNode: (node) => {
