@@ -6,7 +6,8 @@
 //                                  API wouldn't keep an attribute on this element, so the class is the hook)
 //     .ps-hero_slide > .ps-hero_img  one per service, in order (background image)
 //     .ps-hero_text                  one per service, in order (title, line, button)
-//     .ps-hero_tab                   one per service, in order; holds .ps-hero_tab-fill
+//     .ps-hero_tab                   one per service, in order; holds .ps-hero_tab-fill. With a real
+//                                  href it links to the service page (hover/focus shows the slide)
 //     [data-service-prev] / [data-service-next]   arrows
 // Optional on the root: data-service-hero-delay="7000" (ms per service).
 //
@@ -127,7 +128,14 @@ export default function serviceHero(root) {
       if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); fn(); }
     });
   };
-  tabs.slice(0, count).forEach((tab, i) => press(tab, () => go(i)));
+  // A tab with a real link (Elle, Dec 2026: "01 Market Intelligence" goes to its page) opens that
+  // page on click; pointing at it or tabbing to it shows that service. Tabs without one still just switch.
+  tabs.slice(0, count).forEach((tab, i) => {
+    const href = tab.getAttribute('href');
+    if (!href || href === '#') { press(tab, () => go(i)); return; }
+    tab.addEventListener('pointerenter', (event) => { if (event.pointerType === 'mouse' && index !== i) go(i); });
+    tab.addEventListener('focus', () => { if (index !== i) go(i); });
+  });
   const prev = root.querySelector('[data-service-prev]');
   const next = root.querySelector('[data-service-next]');
   if (prev) press(prev, () => go(index - 1));
