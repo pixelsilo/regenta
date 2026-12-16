@@ -7,14 +7,19 @@
 // Reduced motion: no count, just the formatted number.
 
 const DURATION = 1600;
-const fmt = (n) => Math.round(n).toLocaleString('en-GB');
+// A number of a million or more reads in millions throughout the count (250000000 → 250m), so the
+// CMS holds the true figure (Statistics > Callout Number) and "£" comes from Before Number.
+const MILLION = 1e6;
+const fmt = (n, to = n) => (to >= MILLION
+  ? `${Math.round(n / MILLION).toLocaleString('en-GB')}m`
+  : Math.round(n).toLocaleString('en-GB'));
 
 function run(el) {
   const to = Number(el.dataset.countTo);
   const start = performance.now();
   const tick = (now) => {
     const k = Math.min(1, (now - start) / DURATION);
-    el.textContent = fmt(to * (1 - (1 - k) ** 3));
+    el.textContent = fmt(to * (1 - (1 - k) ** 3), to);
     if (k < 1) requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);
