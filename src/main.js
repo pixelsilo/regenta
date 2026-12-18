@@ -43,13 +43,14 @@ import newsArticle from './modules/news-article.js';
 import prevNextModule from './modules/prev-next.js';
 import shareModule from './modules/share.js';
 import reviewMore from './modules/review-more.js';
+import backLink from './modules/back-link.js';
 
 // Site-wide behaviour that runs on every page.
 // Order matters: page fixes that change the DOM (prices, location options) run before finsweet loads the filters.
 const GLOBALS = [consent, copyrightYear, formatPrice, hideOnTouch, nav, navSnow, testimonialSlider, development, pageExtras, faq, sharedOwnershipCalculator, stampDutyCalculator, legacyFilterLinks, filterPanel, propertyFilter, filterSelect, stickyFilters, caseStudyCards, newsStrip, featuredDevelopments, contactPages, countUp, serviceSlider, serviceIllos, motion, a11y, submitWait, caseGallery, finsweet];
 
 // Opt-in modules, mounted on [data-module="<name>"] roots
-const MODULES = { map, 'map-view': mapView, 'auto-scroll': autoScroll, 'service-hero': serviceHero, 'purchaser-stories': purchaserStories, 'logo-marquee': logoMarquee, 'case-study-list': caseStudyList, 'news-list': newsList, 'news-article': newsArticle, 'prev-next': prevNextModule, share: shareModule, 'review-more': reviewMore };
+const MODULES = { map, 'map-view': mapView, 'auto-scroll': autoScroll, 'service-hero': serviceHero, 'purchaser-stories': purchaserStories, 'logo-marquee': logoMarquee, 'case-study-list': caseStudyList, 'news-list': newsList, 'news-article': newsArticle, 'prev-next': prevNextModule, share: shareModule, 'review-more': reviewMore, 'back-link': backLink };
 
 function boot() {
   window.__regentaBooted = true; // the loader shows hidden content if this never happens

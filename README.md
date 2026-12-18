@@ -253,6 +253,10 @@ The old `case-studies-strip` component (alternating image rows, "Case Study" but
 - The component still exists with instances on archived draft pages only (Home2, Christmas Home and similar); nothing live uses it.
 - Set in the Designer (the API can't): chip visibility (Tenures chip when *Stats Grid - Tenures* is set, client chip when *Developer* is set) on both lists, and on the template list a filter so the current case study is excluded.
 
+### Go back button (18 Dec 2026, `v3.53.0`)
+
+Luke: the case study's back link now sits at the top of the sticky side column (`.cs-back` moved above `.cs-facts`), larger (`nw-back is-large`, `nw-back_ar is-large` 3rem circle, `nw-icon is-large`). The link keeps its Designer link to /case-studies and has `data-module="back-link"`; its label is `[data-back-label]`. `modules/back-link.js`: arriving from another page on the site, a click goes back in history and the label reads "Go back", or "Back to case studies" when the previous page was /case-studies. Arriving from outside the site (or straight to the URL) it stays a normal link to /case-studies and reads "All case studies". The Designer shows "Go back". On tablet and phone `.cs-back` keeps `order: 1`, so it still drops below the story.
+
 ## Case studies listing (`/case-studies`, layout B, `v3.20.0`)
 
 Mock: `mocks/case-studies-list.html` (B2). The old "Latest case study" hero list is gone; the page is a heading ("Our *work*"), a service filter and one row per case study, all built natively in the `section-csl` section (root `data-module="case-study-list"`).
