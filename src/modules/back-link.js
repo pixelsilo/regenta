@@ -32,7 +32,25 @@ function sameSiteReferrer() {
   }
 }
 
+// Hovering anywhere on the button fills the arrow circle (Webflow can't style a child on its parent's hover).
+// Same dark fill and light arrow as the service card arrows.
+const STYLE_ID = 'back-link-css';
+const CSS = `
+  [data-module="back-link"] .nw-back_ar { transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease; }
+  [data-module="back-link"]:hover .nw-back_ar, [data-module="back-link"]:focus-visible .nw-back_ar {
+    background-color: #0b2b26; border-color: #0b2b26; color: #e3e5db;
+  }`;
+
+function addStyles() {
+  if (document.getElementById(STYLE_ID)) return;
+  const style = document.createElement('style');
+  style.id = STYLE_ID;
+  style.textContent = CSS;
+  document.head.appendChild(style);
+}
+
 export default function backLink(root) {
+  addStyles();
   const label = root.querySelector('[data-back-label]');
   const setLabel = (text) => {
     if (label) label.textContent = text;
