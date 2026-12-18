@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mock: cookie consent | Regenta</title>
+<script src="https://use.typekit.net/ptn3etu.js"></script>
+<script>try{Typekit.load();}catch(e){}</script>
+<style>
+  /* Mock only (28 Nov 2026). Three directions for the cookie banner, preferences and corner badge.
+     The consent logic (global/consent.js) stays as it is: same cookie, same GTM events, same three
+     optional categories. Only looks, wording and layout change. Copy is a draft for Luke/Elle. */
+  :root { --green:#0b2b26; --sand:#e3e5db; --sand-2:#eef0e8; --sand-3:#d4d7cb; --line:rgba(11,43,38,.14); --ease:cubic-bezier(.23,1,.32,1); }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; }
+  body { font-family:area-normal, area, "Area Normal", system-ui, sans-serif; color:var(--green); background:#0b2b26; overflow:hidden; }
+  a { color:inherit; }
+  button { font:inherit; color:inherit; cursor:pointer; }
+  .g { font-family:Griffiths, serif; font-weight:400; }
+
+  /* Backdrop: the real home hero */
+  .hero { position:fixed; inset:0; background:url(https://cdn.prod.website-files.com/68362e432005a0afe1416a06/6836f94b8401ff727ef0bfe6_skyline.avif) center/cover; }
+  .hero::after { content:""; position:absolute; inset:0; background:linear-gradient(180deg, rgba(11,43,38,.85), rgba(11,43,38,.2) 60%, rgba(11,43,38,.35)); }
+  .hero-in { position:relative; z-index:1; color:var(--sand); padding:2rem 3.5rem; }
+  .hero-in b { letter-spacing:.14em; font-size:1.6rem; font-weight:600; }
+  .hero-in h1 { font-size:clamp(2.4rem, 5vw, 4.6rem); line-height:1; margin:18vh 0 0; max-width:42rem; }
+  .hero-in h1 .g { font-size:1.12em; }
+  @media (max-width:700px){ .hero-in { padding:1.5rem; } .hero-in h1 { margin-top:22vh; } }
+
+  /* Shared bits */
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:.6rem; border-radius:99px; padding:.85rem 1.5rem; font-size:.95rem; border:1px solid var(--green); background:none; white-space:nowrap; transition:background-color .3s var(--ease), color .3s var(--ease); }
+  .btn.dark { background:var(--green); color:var(--sand); }
+  .btn:hover { background:var(--green); color:var(--sand); }
+  .btn.dark:hover { background:#16453d; }
+  .link { background:none; border:0; padding:.2rem 0; border-bottom:1px solid currentColor; font-size:.95rem; }
+  .eb { font-size:.68rem; letter-spacing:.22em; text-transform:uppercase; font-weight:600; opacity:.6; margin:0 0 .6rem; }
+  .x { width:2.5rem; height:2.5rem; border-radius:99px; border:0; background:rgba(11,43,38,.08); display:grid; place-items:center; flex:none; transition:background-color .3s; }
+  .x:hover { background:rgba(11,43,38,.16); }
+  .x svg { width:.9rem; height:.9rem; }
+
+  /* Switch (all options): sand track, green when on, knob slides */
+  .sw { position:relative; width:3rem; height:1.75rem; flex:none; }
+  .sw input { position:absolute; inset:0; opacity:0; margin:0; cursor:pointer; z-index:1; }
+  .sw i { position:absolute; inset:0; border-radius:99px; background:var(--sand-3); transition:background-color .35s var(--ease); }
+  .sw i::after { content:""; position:absolute; top:.2rem; left:.2rem; width:1.35rem; height:1.35rem; border-radius:99px; background:#fff; box-shadow:0 1px 3px rgba(11,43,38,.25); transition:transform .35s var(--ease); }
+  .sw input:checked + i { background:var(--green); }
+  .sw input:checked + i::after { transform:translateX(1.25rem); }
+  .sw input:focus-visible + i { outline:2px solid var(--green); outline-offset:2px; }
+  .on-pill { font-size:.72rem; letter-spacing:.08em; text-transform:uppercase; font-weight:600; padding:.35rem .7rem; border-radius:99px; background:rgba(11,43,38,.08); white-space:nowrap; }
+
+  /* Category rows */
+  .cat { display:grid; grid-template-columns:1fr auto; gap:.35rem 1.25rem; align-items:center; padding:1.1rem 0; border-top:1px solid var(--line); }
+  .cat h4 { margin:0; font-size:1rem; font-weight:700; }
+  .cat p { grid-column:1 / -1; margin:0; font-size:.85rem; line-height:1.5; opacity:.78; }
+  .cat .tools { grid-column:1 / -1; font-size:.75rem; opacity:.6; margin-top:.15rem; }
+
+  /* Badge: a proper square */
+  .badge { position:fixed; left:1rem; bottom:1rem; z-index:30; width:2.75rem; height:2.75rem; border-radius:.75rem; border:0; background:var(--green); color:var(--sand); display:grid; place-items:center; box-shadow:0 0 0 1px rgba(227,229,219,.35), 0 6px 18px rgba(0,0,0,.25); transition:transform .3s var(--ease), background-color .3s; }
+  .badge:hover { transform:translateY(-2px); background:#16453d; }
+  .badge svg { width:1.3rem; height:1.3rem; }
+  .badge .tip { position:absolute; left:calc(100% + .6rem); top:50%; transform:translateY(-50%); background:var(--sand); color:var(--green); font-size:.78rem; padding:.4rem .7rem; border-radius:99px; white-space:nowrap; opacity:0; pointer-events:none; transition:opacity .25s; }
+  .badge:hover .tip, .badge:focus-visible .tip { opacity:1; }
+
+  .state-banner .badge, .state-prefs .badge { display:none; }
+  .state-badge .banner, .state-prefs .banner { display:none; }
+  .prefs, .scrim { display:none; }
+  .state-prefs .prefs { display:flex; }
+  .state-prefs .scrim { display:block; }
+  .scrim { position:fixed; inset:0; z-index:40; background:rgba(11,43,38,.45); backdrop-filter:blur(2px); }
+
+  /* ===== A: corner card + side drawer ===== */
+  .A .banner { position:fixed; left:1.25rem; bottom:1.25rem; z-index:30; width:min(26rem, calc(100% - 2.5rem)); background:var(--sand); border-radius:1.5rem; padding:1.6rem; box-shadow:0 20px 50px rgba(0,0,0,.3); animation:up .5s var(--ease); }
+  .A .banner .top { display:flex; justify-content:space-between; align-items:flex-start; gap:1rem; }
+  .A .banner h3 { font-size:1.35rem; line-height:1.15; margin:0; font-weight:700; }
+  .A .banner h3 .g { font-size:1.15em; }
+  .A .banner p { font-size:.9rem; line-height:1.55; margin:.8rem 0 1.25rem; opacity:.85; }
+  .A .banner .acts { display:grid; grid-template-columns:1fr 1fr; gap:.6rem; }
+  .A .banner .more { margin-top:1rem; text-align:center; }
+  .A .prefs { position:fixed; top:.75rem; right:.75rem; bottom:.75rem; z-index:50; width:min(30rem, calc(100% - 1.5rem)); background:var(--sand); border-radius:1.5rem; flex-direction:column; overflow:hidden; animation:slide .5s var(--ease); }
+  .A .prefs .head { display:flex; justify-content:space-between; align-items:flex-start; padding:1.75rem 1.75rem 1rem; }
+  .A .prefs .head h3 { margin:0; font-size:1.6rem; line-height:1.1; }
+  .A .prefs .body { padding:0 1.75rem; overflow:auto; flex:1; }
+  .A .prefs .body > p { font-size:.9rem; line-height:1.55; margin:0 0 1.25rem; opacity:.85; }
+  .A .prefs .foot { padding:1.25rem 1.75rem; border-top:1px solid var(--line); display:grid; grid-template-columns:1fr 1fr; gap:.6rem; background:var(--sand-2); }
+  @media (max-width:700px) {
+    .A .banner { left:.75rem; right:.75rem; bottom:.75rem; width:auto; padding:1.35rem; }
+    .A .prefs { top:auto; left:0; right:0; bottom:0; width:auto; max-height:88vh; border-radius:1.5rem 1.5rem 0 0; animation:up .5s var(--ease); }
+  }
+
+  /* ===== B: one panel that opens up in place ===== */
+  .B .banner { position:fixed; left:50%; bottom:1.25rem; transform:translateX(-50%); z-index:50; width:min(58rem, calc(100% - 2.5rem)); background:var(--sand); border-radius:1.5rem; box-shadow:0 20px 50px rgba(0,0,0,.3); overflow:hidden; animation:upc .5s var(--ease); }
+  .B .row1 { display:flex; align-items:center; gap:1.5rem; padding:1.25rem 1.25rem 1.25rem 1.75rem; }
+  .B .row1 p { margin:0; font-size:.92rem; line-height:1.5; flex:1; }
+  .B .row1 p b { font-weight:700; }
+  .B .row1 .acts { display:flex; align-items:center; gap:.6rem; }
+  .B .exp { display:grid; grid-template-rows:0fr; transition:grid-template-rows .5s var(--ease); }
+  .B .exp > div { overflow:hidden; }
+  .B .open .exp { grid-template-rows:1fr; }
+  .B .cats { display:grid; grid-template-columns:repeat(4, 1fr); gap:0 1.5rem; padding:0 1.75rem 1.5rem; }
+  .B .cats .cat { border-top:1px solid var(--line); align-items:start; }
+  .B .cats .cat p { font-size:.8rem; }
+  .B .exp .save { display:flex; justify-content:flex-end; gap:.6rem; padding:0 1.75rem 1.5rem; }
+  .B.state-prefs .banner { display:block; }
+  .B .prefs, .B.state-prefs .scrim { display:none; }
+  @media (max-width:900px) {
+    .B .row1 { flex-direction:column; align-items:stretch; gap:1rem; padding:1.35rem; }
+    .B .row1 .acts { display:grid; grid-template-columns:1fr 1fr; }
+    .B .row1 .acts .link { grid-column:1 / -1; justify-self:center; }
+    .B .cats { grid-template-columns:1fr; padding:0 1.35rem 1rem; max-height:45vh; overflow:auto; }
+    .B .exp .save { padding:0 1.35rem 1.35rem; display:grid; grid-template-columns:1fr 1fr; }
+    .B .banner { bottom:.75rem; width:calc(100% - 1.5rem); }
+  }
+
+  /* ===== C: slim bar, footer link, centred dialog ===== */
+  .C .banner { position:fixed; left:0; right:0; bottom:0; z-index:30; background:var(--green); color:var(--sand); animation:up .5s var(--ease); }
+  .C .banner .in { max-width:1376px; margin:0 auto; display:flex; align-items:center; gap:1.5rem; padding:1rem 2rem; }
+  .C .banner p { margin:0; flex:1; font-size:.9rem; line-height:1.5; }
+  .C .banner .acts { display:flex; align-items:center; gap:.6rem; }
+  .C .banner .btn { border-color:var(--sand); color:var(--sand); padding:.7rem 1.3rem; }
+  .C .banner .btn.dark { background:var(--sand); color:var(--green); }
+  .C .banner .btn:hover { background:var(--sand); color:var(--green); }
+  .C .banner .link { color:var(--sand); }
+  .C .prefs { position:fixed; left:50%; top:50%; transform:translate(-50%,-50%); z-index:50; width:min(40rem, calc(100% - 2rem)); max-height:calc(100% - 3rem); background:var(--sand); border-radius:1.5rem; flex-direction:column; overflow:hidden; animation:fade .35s var(--ease); }
+  .C .prefs .head { display:flex; justify-content:space-between; align-items:flex-start; padding:1.75rem 1.75rem .5rem; }
+  .C .prefs .head h3 { margin:0; font-size:1.6rem; }
+  .C .prefs .body { padding:0 1.75rem; overflow:auto; }
+  .C .prefs .body > p { font-size:.9rem; line-height:1.55; opacity:.85; margin:0 0 1rem; }
+  .C .prefs .foot { padding:1.25rem 1.75rem; display:flex; justify-content:flex-end; gap:.6rem; border-top:1px solid var(--line); }
+  .C .badge { display:none !important; }
+  .footer-link { display:none; }
+  .C.state-badge .footer-link { display:flex; }
+  .footer-link { position:fixed; left:0; right:0; bottom:0; z-index:30; background:var(--green); color:var(--sand); font-size:.82rem; padding:1rem 2rem; gap:2rem; opacity:.95; }
+  .footer-link span { opacity:.6; }
+  .footer-link a { text-decoration:none; border-bottom:1px solid rgba(227,229,219,.5); }
+  @media (max-width:700px) {
+    .C .banner .in { flex-direction:column; align-items:stretch; gap:.9rem; padding:1.2rem; }
+    .C .banner .acts { display:grid; grid-template-columns:1fr 1fr; gap:.6rem; }
+    .C .banner .acts .link { grid-column:1 / -1; justify-self:center; }
+    .C .prefs .foot { display:grid; grid-template-columns:1fr 1fr; }
+    .footer-link { flex-direction:column; gap:.5rem; padding:1rem 1.25rem; }
+  }
+
+  @keyframes up { from { transform:translateY(110%); } }
+  @keyframes upc { from { transform:translate(-50%, 110%); } }
+  @keyframes slide { from { transform:translateX(110%); } }
+  @keyframes fade { from { opacity:0; transform:translate(-50%,-48%); } }
+
+  /* Mock switcher */
+  .msw { position:fixed; top:1rem; left:50%; transform:translateX(-50%); z-index:100; background:#fff; color:var(--green); border-radius:1.1rem; box-shadow:0 10px 30px rgba(0,0,0,.3); font-size:.8rem; padding:.55rem .7rem; display:flex; gap:.4rem; align-items:center; flex-wrap:wrap; width:max-content; max-width:calc(100% - 1rem); }
+  .msw button { border:1px solid var(--line); background:none; border-radius:99px; padding:.35rem .75rem; }
+  .msw button.on { background:var(--green); color:var(--sand); border-color:var(--green); }
+  .msw hr { width:1px; height:1.2rem; border:0; background:var(--line); margin:0 .2rem; }
+  .msw .what { width:100%; text-align:center; opacity:.7; padding:.2rem .3rem 0; line-height:1.35; }
+</style>
+</head>
+<body class="A state-banner">
+<div class="hero"><div class="hero-in"><b>REGENTA</b><h1><span class="g">London's leading</span> new homes sales and marketing <span class="g">specialist</span></h1></div></div>
+
+<!-- One set of markup; the body class picks the layout (A/B/C) and the state (banner/prefs/badge). -->
+<div class="banner" role="region" aria-label="Cookie consent">
+  <!-- A -->
+  <div class="optA">
+    <div class="top"><div><p class="eb">Cookies</p><h3>Your choice, <span class="g">your data</span></h3></div><button class="x" data-go="badge" aria-label="Close"><svg viewBox="0 0 12 12"><path d="M1 1l10 10M11 1L1 11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div>
+    <p>We use cookies to see how people use the site and to show relevant adverts. Nothing optional is set unless you say yes. <a href="#">Privacy policy</a></p>
+    <div class="acts"><button class="btn" data-go="badge">Reject all</button><button class="btn dark" data-go="badge">Accept all</button></div>
+    <div class="more"><button class="link" data-go="prefs">Choose which cookies</button></div>
+  </div>
+  <!-- B -->
+  <div class="optB">
+    <div class="row1">
+      <p><b>We use cookies</b> to see how people use the site and to show relevant adverts. Nothing optional is set unless you say yes. <a href="#">Privacy policy</a></p>
+      <div class="acts"><button class="link" data-toggle>Settings</button><button class="btn" data-go="badge">Reject all</button><button class="btn dark" data-go="badge">Accept all</button></div>
+    </div>
+    <div class="exp"><div>
+      <div class="cats" data-cats></div>
+      <div class="save"><button class="btn" data-toggle>Back</button><button class="btn dark" data-go="badge">Save my choices</button></div>
+    </div></div>
+  </div>
+  <!-- C -->
+  <div class="optC"><div class="in">
+    <p>We use cookies to see how people use the site and to show relevant adverts. Nothing optional is set unless you say yes. <a href="#">Privacy policy</a></p>
+    <div class="acts"><button class="link" data-go="prefs">Settings</button><button class="btn" data-go="badge">Reject all</button><button class="btn dark" data-go="badge">Accept all</button></div>
+  </div></div>
+</div>
+
+<div class="scrim" data-go="banner"></div>
+<div class="prefs" role="dialog" aria-modal="true" aria-label="Cookie settings">
+  <div class="head"><div><p class="eb">Cookie settings</p><h3>Choose what <span class="g">we use</span></h3></div><button class="x" data-go="banner" aria-label="Close"><svg viewBox="0 0 12 12"><path d="M1 1l10 10M11 1L1 11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div>
+  <div class="body">
+    <p>Essential cookies keep the site working. The rest are optional and stay off unless you switch them on. You can change this any time from the cookie button.</p>
+    <div data-cats></div>
+  </div>
+  <div class="foot"><button class="btn" data-go="badge">Reject all</button><button class="btn dark" data-go="badge">Save my choices</button></div>
+</div>
+
+<button class="badge" data-go="prefs" aria-label="Cookie settings">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 9 9 3 3 0 0 1-3.5-3A3 3 0 0 1 14 5.5 3 3 0 0 1 12 3z"/><circle cx="8.5" cy="10" r=".9" fill="currentColor"/><circle cx="9.5" cy="15" r=".9" fill="currentColor"/><circle cx="14.5" cy="15.5" r=".9" fill="currentColor"/></svg>
+  <span class="tip">Cookie settings</span>
+</button>
+<div class="footer-link"><span>© 2026 Regenta</span><a href="#">Privacy policy</a><a href="#" data-go="prefs">Cookie settings</a></div>
+
+<div class="msw">
+  <button data-opt="A" class="on">A · Corner card</button><button data-opt="B">B · Opens in place</button><button data-opt="C">C · Slim bar</button>
+  <hr><button data-state="banner" class="on">First visit</button><button data-state="prefs">Settings</button><button data-state="badge">After choosing</button>
+  <div class="what" data-what></div>
+</div>
+
+<script>
+  // Mock only. Same three optional categories as now (GTM listens for them), British spelling, plain words.
+  const CATS = [
+    { k: 'essential', t: 'Essential', d: 'Keep the site working and remember your cookie choice.', locked: true },
+    { k: 'analytics', t: 'Analytics', d: 'Show us which pages people visit, so we can improve the site. No names or contact details.', tools: 'Google Analytics' },
+    { k: 'marketing', t: 'Marketing', d: 'Let us show Regenta adverts on other sites and see which adverts work.', tools: 'Google Ads, Microsoft Advertising' },
+    { k: 'personalization', t: 'Personalisation', d: 'Tailor adverts and content to what you have looked at here.', tools: 'Used with marketing' },
+  ];
+  const row = (c) => `<div class="cat"><h4>${c.t}</h4>${c.locked ? '<span class="on-pill">Always on</span>' : `<label class="sw"><input type="checkbox" aria-label="${c.t}"><i></i></label>`}<p>${c.d}</p>${c.tools ? `<div class="tools">${c.tools}</div>` : ''}</div>`;
+  document.querySelectorAll('[data-cats]').forEach((el) => { el.innerHTML = CATS.map(row).join(''); });
+
+  const WHAT = {
+    A: 'A: a card in the corner instead of a full-width bar; Reject and Accept the same size. Settings slide in from the side (a sheet from the bottom on phones).',
+    B: 'B: one panel low in the middle. Settings open inside it, no second window; the page stays usable.',
+    C: 'C: a slim green bar on one line. No floating badge: "Cookie settings" moves into the footer; settings are a centred window.',
+  };
+  const body = document.body;
+  let opt = 'A', state = 'banner';
+  const banner = document.querySelector('.banner');
+  const render = () => {
+    body.className = `${opt} state-${state}`;
+    ['A', 'B', 'C'].forEach((o) => { banner.querySelector('.opt' + o).style.display = o === opt ? '' : 'none'; });
+    banner.querySelector('.optB').classList.toggle('open', opt === 'B' && state === 'prefs');
+    document.querySelectorAll('[data-opt]').forEach((b) => b.classList.toggle('on', b.dataset.opt === opt));
+    document.querySelectorAll('[data-state]').forEach((b) => b.classList.toggle('on', b.dataset.state === state));
+    document.querySelector('[data-what]').textContent = WHAT[opt];
+  };
+  document.addEventListener('click', (e) => {
+    const t = e.target.closest('[data-opt], [data-state], [data-go], [data-toggle]');
+    if (!t) return;
+    e.preventDefault();
+    if (t.dataset.opt) opt = t.dataset.opt;
+    else if (t.dataset.state) state = t.dataset.state;
+    else if (t.hasAttribute('data-toggle')) state = state === 'prefs' ? 'banner' : 'prefs';
+    else state = t.dataset.go;
+    render();
+  });
+  const q = new URLSearchParams(location.search);
+  if (q.get('opt')) opt = q.get('opt');
+  if (q.get('state')) state = q.get('state');
+  render();
+</script>
+</body>
+</html>
