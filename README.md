@@ -43,10 +43,9 @@ git push origin v2.0.0
 
 Rollback: set `VERSION` back to the previous tag and republish. Never move or re-push an existing tag, because jsDelivr caches tagged files permanently. Tags used so far: `v1.0.0`, `v1.1.0` (calculators). `v1.2.0` was deleted and must never be reused. The bundle starts at `v2.0.0`.
 
-## Old files in the repo root (don't move yet)
+## Old files in the repo root (removed 18 Dec 2026)
 
-- `so-calculator.js`, `sd-calculator.js`: still loaded by the **live** calculator pages from tag `v1.0.0` until the next live publish. Staging now runs them from the bundle (`src/calculators/`). Tagged files stay on jsDelivr, so the root copies can be deleted once live is published; edit `src/calculators/` from now on.
-- `slider.js`: loaded **unpinned from `@main`** by every development page (testimonials). Moving or changing it on `main` changes the live site. Delete it only after the development template loads the bundle instead.
+`so-calculator.js`, `sd-calculator.js` and `slider.js` were deleted after the live publish of 18 Dec 2026, when every live page was checked to load only the bundle. Their tagged copies (`v1.0.0`, `v1.1.0`) stay on jsDelivr. The code lives in `src/calculators/` and `src/global/testimonial-slider.js`.
 
 ## Snippets
 
@@ -410,15 +409,16 @@ Every published page and CMS template has schema in Page settings > Schema marku
 - **Don't bind multi-line or Rich Text fields:** Webflow doesn't escape line breaks, so one news Post Summary with a line break broke that page's JSON. Post Summary (news, case studies), and the review title and excerpt, are left out for that reason. Fields that are often empty (news Author, main images, Prices Max, logos) are left out too, since an empty name or URL is invalid.
 - **Empty CMS fields on 27 Nov** (the schema is still valid, it just has a blank value): no Prices From on Ladywell, Mayfield, The Cube, This Is Southall and Wandsworth Common; no developer on Dominion House and the Stockwell Park Estate case study; no latitude/longitude on Jigsaw; no category on the Your First Home Scheme news post.
 
-## Go-live checklist
+## Go-live (18 Dec 2026)
 
-Things to do at or after the next full live publish (only on Luke's go; a live publish ships every pending change).
+Published live by Luke on 18 Dec 2026, after Dan approved. Done for it:
 
-- **Before publishing:** say what's pending. Staging carries the housekeeping work (#1, #2, #7 need Elle's approval), #57, the footer and the Area centring.
-- **One Goodmayes temporary patch:** on 26 Nov 2026 its CMS "Custom Code" field (`custom-code-2`, item `6943cadf2a0286884687c3d5`) got a patch, published as that item only. It hides plots that were deleted but are still live (424, 437, 478, an old 458 and an old 463), sets "Pricing starting from" to £315,000 / £78,650, and leaves only Elle's five plots (417, 447, 458, 463, 477). After the full publish removes the deleted plots: clear that field, publish the item, and check the price list and starting price on the live page.
-- **Unpublished and archived, still live until the full publish:** One Goodmayes plot 454 (at Elle's request); Beaufort Park and its plots 3059 and 3052 (25 Nov 2026). Check their pages stop resolving on regenta.co.uk after the publish.
-- **Code:** merge the working branch to `main`; delete the root `slider.js`, `so-calculator.js` and `sd-calculator.js` (see "Old files in the repo root").
-- **Webflow clean-up:** delete the unused "footer (old, backup 24 Nov 2026)" component once the new footer is approved.
+- **Retired services:** Customer Care and Scheme Optimisation unpublished. Five news posts tagged with them had to lose those tags first, or Webflow refuses to unpublish.
+- **New 301s** (Site settings > Publishing): `/services/customer-care` → `/contact-buyers`, `/services/scheme-optimisation-and-specification` → `/services/development-consultancy`, `/development/beaufort-park` → `/case-studies/beaufort-park`, `/case-studies/skyline-e17` → `/case-studies/skyline-e17-2`. The November ones (`/home2`, `/fabricaresales`, `/develpoment/(.*)` and others) went live with the publish.
+- **One Goodmayes:** the temporary plot-hiding patch in its Custom Code field was cleared.
+- **Privacy policy:** the suggested version (`/policies/privacy-policy-suggested`) is a Draft page, waiting on the client; the existing policy stays live.
+- **Checked on regenta.co.uk:** all redirects, all 121 sitemap pages load, the `v3.55.0` loader and GTM on every page, case study back button and hover, the Shared Ownership calculator, Property Search filters, the One Goodmayes price list.
+- **Still open:** two older redirects point at the old domain (`/services/sales-and-marketing` and `/services/build-developments` → `https://site-sales.co.uk`), and `/honey-lane` → `/development/honey-lane`, which doesn't exist.
 
 ## Migration plan
 
